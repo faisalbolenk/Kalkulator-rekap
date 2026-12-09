@@ -872,27 +872,27 @@
             <div id="list-admin-kontrol-user" style="display:flex; flex-direction:column; gap:8px; max-height:62vh; overflow-y:auto; padding-right:2px;"></div>
         </div>
 
-        <!-- Modal Atur Izin Per-Fitur UBMI untuk Perangkat Teman -->
+        <!-- Modal Atur Izin Per-Fitur UBMI & Aditya untuk Perangkat Teman -->
         <div id="modal-izin-fitur-user" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:99999; justify-content:center; align-items:center; padding:12px;">
-            <div style="background:#fff; width:100%; max-width:360px; max-height:86vh; border-radius:12px; padding:12px; border:2px solid #2563eb; display:flex; flex-direction:column; gap:8px; box-shadow:0 12px 30px rgba(0,0,0,0.45); overflow:hidden;">
+            <div style="background:#fff; width:100%; max-width:365px; max-height:88vh; border-radius:12px; padding:12px; border:2px solid #2563eb; display:flex; flex-direction:column; gap:7px; box-shadow:0 12px 30px rgba(0,0,0,0.45); overflow:hidden;">
                 <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:6px; flex-shrink:0;">
                     <div>
-                        <b id="judul-modal-izin-fitur" style="font-size:13px; color:#1e40af;">🎛️ Atur Izin Fitur UBMI</b>
+                        <b id="judul-modal-izin-fitur" style="font-size:13px; color:#1e40af;">🎛️ Atur Izin Fitur</b>
                         <div id="sub-modal-izin-fitur" style="font-size:10px; color:#64748b; font-family:monospace;"></div>
                     </div>
                     <span onclick="tutupModalIzinFiturUser()" style="cursor:pointer; font-size:15px; font-weight:bold; color:#64748b; padding:2px 6px;">✖</span>
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; flex-shrink:0;">
-                    <button type="button" onclick="terapkanPresetFiturUser('ALL')" style="padding:6px 4px; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✅ Semua (22)</button>
-                    <button type="button" onclick="terapkanPresetFiturUser('NONE')" style="padding:6px 4px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">❌ Matikan Semua (0)</button>
-                    <button type="button" onclick="terapkanPresetFiturUser('EDIT_ONLY')" style="padding:6px 4px; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✏️ Hanya Edit Rincian</button>
-                    <button type="button" onclick="terapkanPresetFiturUser('BASIC_11')" style="padding:6px 4px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">⚡ Paket Dasar (11)</button>
+                    <button type="button" id="btn-tab-izin-ubmi" onclick="pindahAppIzinFitur('UBMI')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#2563eb; color:#fff;">🏢 Fitur UBMI (22)</button>
+                    <button type="button" id="btn-tab-izin-aditya" onclick="pindahAppIzinFitur('ADITYA')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#e2e8f0; color:#334155;">🌐 Fitur Aditya (21)</button>
                 </div>
+
+                <div id="preset-izin-fitur-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:5px; flex-shrink:0;"></div>
 
                 <div id="counter-izin-fitur-user" style="text-align:center; font-size:11px; font-weight:800; color:#1e3a8a; background:#f1f5f9; padding:5px; border-radius:6px; flex-shrink:0;">Terpilih: 22 / 22 fitur</div>
 
-                <div id="list-checkbox-izin-fitur" style="flex:1 1 auto; overflow-y:auto; max-height:46vh; display:flex; flex-direction:column; gap:4px; padding-right:2px;"></div>
+                <div id="list-checkbox-izin-fitur" style="flex:1 1 auto; overflow-y:auto; max-height:43vh; display:flex; flex-direction:column; gap:4px; padding-right:2px;"></div>
 
                 <div style="display:flex; gap:6px; flex-shrink:0; border-top:1px solid #e2e8f0; padding-top:8px;">
                     <button type="button" onclick="simpanIzinFiturUserKeFirebase()" style="flex:1.5; padding:9px; background:#059669; color:#fff; border:none; border-radius:7px; font-weight:bold; font-size:12px; cursor:pointer;">💾 Simpan Izin Fitur</button>
@@ -4044,8 +4044,9 @@
                     let allowAditya = !isDeleted && (info.allowAditya !== undefined ? Boolean(info.allowAditya) : true);
                     let allowUsber = !isDeleted && (info.allowUsber !== undefined ? Boolean(info.allowUsber) : true);
                     let allowedFeatures = (info.allowedFeatures && typeof info.allowedFeatures === 'object') ? info.allowedFeatures : null;
+                    let allowedFeaturesAditya = (info.allowedFeaturesAditya && typeof info.allowedFeaturesAditya === 'object') ? info.allowedFeaturesAditya : null;
                     let isOnline = !isDeleted && ((Date.now() - lastSeen) < (10 * 60 * 1000));
-                    rows.push({ hwid, nama, lastSeen, lastApp, allowAditya, allowUsber, allowedFeatures, isOnline, isPending, isActiveLicense, isDeleted });
+                    rows.push({ hwid, nama, lastSeen, lastApp, allowAditya, allowUsber, allowedFeatures, allowedFeaturesAditya, isOnline, isPending, isActiveLicense, isDeleted });
                 });
 
                 rows.sort((a, b) => {
@@ -4102,19 +4103,29 @@
                                     ✅ Terima & Beri Nama
                                 </button>
                             ` : `
-                                <button type="button" ${isAdminRow ? 'disabled' : ''} onclick="ubahKontrolScriptUser('${u.hwid}', 'allowAditya', ${!u.allowAditya}, '${u.nama.replace(/'/g, "\\'")}')" style="flex:1; padding:6px 3px; border:none; border-radius:6px; font-size:9.5px; font-weight:bold; color:#fff; background:${u.allowAditya ? '#10b981' : '#dc2626'}; cursor:pointer;">
-                                    Aditya: ${u.allowAditya ? 'ON' : 'OFF'}
-                                </button>
-                                <button type="button" ${isAdminRow ? 'disabled' : ''} onclick="ubahKontrolScriptUser('${u.hwid}', 'allowUsber', ${!u.allowUsber}, '${u.nama.replace(/'/g, "\\'")}')" style="flex:1; padding:6px 3px; border:none; border-radius:6px; font-size:9.5px; font-weight:bold; color:#fff; background:${u.allowUsber ? '#2563eb' : '#dc2626'}; cursor:pointer;">
-                                    UBMI: ${u.allowUsber ? 'ON' : 'OFF'}
-                                </button>
-                                ${!isAdminRow ? `
-                                <button type="button" onclick="bukaModalIzinFiturUser('${u.hwid}', '${u.nama.replace(/'/g, "\\'")}')" style="flex:1.15; padding:6px 4px; border:none; border-radius:6px; font-size:9.5px; font-weight:bold; color:#fff; background:${hitungJumlahFiturAktifUser(u.allowedFeatures) < DAFTAR_FITUR_UBMI.length ? '#7c3aed' : '#0f766e'}; cursor:pointer;" title="Pilih fitur UBMI yang diizinkan untuk perangkat ini">
-                                    🎛️ Fitur (${hitungJumlahFiturAktifUser(u.allowedFeatures)}/${DAFTAR_FITUR_UBMI.length})
-                                </button>
-                                <button type="button" onclick="ubahKontrolScriptUser('${u.hwid}', 'active', ${!u.isActiveLicense}, '${u.nama.replace(/'/g, "\\'")}')" style="padding:6px 7px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.isActiveLicense ? '#64748b' : '#dc2626'}; cursor:pointer;" title="Kunci atau Buka Akses Perangkat">
-                                    ${u.isActiveLicense ? '🔓' : '🔒'}
-                                </button>` : ''}
+                                <div style="display:flex; flex-direction:column; gap:5px; width:100%;">
+                                    <div style="display:flex; gap:5px; width:100%;">
+                                        <button type="button" ${isAdminRow ? 'disabled' : ''} onclick="ubahKontrolScriptUser('${u.hwid}', 'allowAditya', ${!u.allowAditya}, '${u.nama.replace(/'/g, "\\'")}')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.allowAditya ? '#10b981' : '#dc2626'}; cursor:pointer;">
+                                            Aditya: ${u.allowAditya ? 'ON ✅' : 'OFF ❌'}
+                                        </button>
+                                        <button type="button" ${isAdminRow ? 'disabled' : ''} onclick="ubahKontrolScriptUser('${u.hwid}', 'allowUsber', ${!u.allowUsber}, '${u.nama.replace(/'/g, "\\'")}')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.allowUsber ? '#2563eb' : '#dc2626'}; cursor:pointer;">
+                                            UBMI: ${u.allowUsber ? 'ON ✅' : 'OFF ❌'}
+                                        </button>
+                                        ${!isAdminRow ? `
+                                        <button type="button" onclick="ubahKontrolScriptUser('${u.hwid}', 'active', ${!u.isActiveLicense}, '${u.nama.replace(/'/g, "\\'")}')" style="padding:6px 8px; border:none; border-radius:6px; font-size:10.5px; font-weight:bold; color:#fff; background:${u.isActiveLicense ? '#64748b' : '#dc2626'}; cursor:pointer;" title="Kunci atau Buka Akses Perangkat">
+                                            ${u.isActiveLicense ? '🔓' : '🔒'}
+                                        </button>` : ''}
+                                    </div>
+                                    ${!isAdminRow ? `
+                                    <div style="display:flex; gap:5px; width:100%;">
+                                        <button type="button" onclick="bukaModalIzinFiturUser('${u.hwid}', '${u.nama.replace(/'/g, "\\'")}', 'ADITYA')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.allowedFeaturesAditya ? '#7c3aed' : '#0f766e'}; cursor:pointer;" title="Pilih fitur Aditya yang diizinkan">
+                                            🎛️ Ftr Aditya (${hitungJumlahFiturAktifUser(u.allowedFeaturesAditya, 'ADITYA')}/${DAFTAR_FITUR_ADITYA.length})
+                                        </button>
+                                        <button type="button" onclick="bukaModalIzinFiturUser('${u.hwid}', '${u.nama.replace(/'/g, "\\'")}', 'UBMI')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.allowedFeatures ? '#7c3aed' : '#1d4ed8'}; cursor:pointer;" title="Pilih fitur UBMI yang diizinkan">
+                                            🎛️ Ftr UBMI (${hitungJumlahFiturAktifUser(u.allowedFeatures, 'UBMI')}/${DAFTAR_FITUR_UBMI.length})
+                                        </button>
+                                    </div>` : ''}
+                                </div>
                             `)}
                         </div>
                     `;
@@ -4148,53 +4159,131 @@
             { key: 'ktp', label: '📸 Tombol KTP Lens' }
         ];
 
+        const DAFTAR_FITUR_ADITYA = [
+            { key: 'quickbarAtas', label: '🚀 Bar 5 Pintasan Cepat Atas' },
+            { key: 'autoLogin', label: '🔑 Auto Fill Login & Sandi Tabungan' },
+            { key: 'tombolPetir', label: '⚡ Tombol Petir (Auto Fill Drop)' },
+            { key: 'unlockGpsFoto', label: '📷 Saklar Kamera vs Galeri' },
+            { key: 'gpsLockPanel', label: '📍 Panel Kunci GPS & Titik Kantor' },
+            { key: 'radarUbmiDrop', label: '🔎 Radar Crash UBMI di Form Drop' },
+            { key: 'kompresFoto', label: '🖼️ Kompres Foto KTP/Orang (Cepat)' },
+            { key: 'bankNasabah', label: '🏦 Panel Bank Nasabah & WA' },
+            { key: 'kalkulator', label: '🧮 Tombol +Storting JL, -Drop & HK' },
+            { key: 'cadanganKolom', label: '💰 Kolom Buku Cadangan & Firebase' },
+            { key: 'rencanaCommand', label: '📋 Bar Komando Rencana & Centang Hari' },
+            { key: 'statistikAuto', label: '📊 Bar Auto-Fill Data Statistik' },
+            { key: 'targetRealisasi', label: '🎯 Bar Isi Realisasi Anggota' },
+            { key: 'kalkulasiAutoRow', label: '📈 Baris Pengajuan & Drop Jadi (Kalkulasi)' },
+            { key: 'radarTotal', label: '📡 Sinkronisasi Target, Drop & Rekap' },
+            { key: 'bgHarvestAditya', label: '🔄 Penyedot Latar Belakang Aditya' },
+            { key: 'bukaMenuRahasia', label: '💬 Buka Menu Rahasia (Chat/Helpdesk/Notes)' },
+            { key: 'autoTasks', label: '⏰ Auto Klik Absensi Pagi' },
+            { key: 'sembunyikanWarning', label: '🚫 Blokir Pop-up Koneksi Lemah' },
+            { key: 'salinNik', label: '🔍 Info Lengkap & Tombol Cari NIK' },
+            { key: 'fiturPengawas', label: '👑 Fitur Pengawas & Otentikasi Abadi (Khusus)', defaultOff: true }
+        ];
+
         const PRESET_DASAR_11_KEYS = new Set([
             'editRincian', 'shortcut', 'murniBadge', 'tfWidget', 'lipatFilter',
             'quicknav', 'autocopy', 'badgeKePl', 'gandenganTg', 'rekapPersen', 'autoLoginKeep'
         ]);
 
+        const PRESET_ADITYA_STANDAR_12_KEYS = new Set([
+            'quickbarAtas', 'autoLogin', 'tombolPetir', 'unlockGpsFoto', 'kompresFoto',
+            'bankNasabah', 'kalkulator', 'cadanganKolom', 'rencanaCommand', 'statistikAuto',
+            'kalkulasiAutoRow', 'sembunyikanWarning'
+        ]);
+
         window.operatorCachedAllowedMap = {};
         window.currentIzinFiturHwid = '';
         window.currentIzinFiturNama = '';
+        window.currentIzinFiturApp = 'UBMI';
 
-        function hitungJumlahFiturAktifUser(allowedObj) {
-            if (!allowedObj || typeof allowedObj !== 'object') return DAFTAR_FITUR_UBMI.length;
+        function hitungJumlahFiturAktifUser(allowedObj, appType = 'UBMI') {
+            let listDef = appType === 'ADITYA' ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
             let cnt = 0;
-            DAFTAR_FITUR_UBMI.forEach(f => {
-                if (allowedObj[f.key] !== false) cnt++;
+            listDef.forEach(f => {
+                if (!allowedObj || typeof allowedObj !== 'object') {
+                    if (!f.defaultOff) cnt++;
+                } else {
+                    let v = allowedObj[f.key];
+                    if (v === undefined ? !f.defaultOff : Boolean(v)) cnt++;
+                }
             });
             return cnt;
         }
 
         function perbaruiCounterIzinFiturModal() {
+            let listDef = window.currentIzinFiturApp === 'ADITYA' ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
             let boxes = document.querySelectorAll('#list-checkbox-izin-fitur input[type="checkbox"]');
             let checked = 0;
             boxes.forEach(b => { if (b.checked) checked++; });
             let cEl = document.getElementById('counter-izin-fitur-user');
-            if (cEl) cEl.textContent = `Terpilih: ${checked} / ${DAFTAR_FITUR_UBMI.length} fitur UBMI diizinkan`;
+            if (cEl) cEl.textContent = `Terpilih: ${checked} / ${listDef.length} fitur ${window.currentIzinFiturApp} diizinkan`;
         }
 
-        function bukaModalIzinFiturUser(hwid, nama) {
+        function pindahAppIzinFitur(appType) {
+            if (!window.currentIzinFiturHwid) return;
+            bukaModalIzinFiturUser(window.currentIzinFiturHwid, window.currentIzinFiturNama, appType);
+        }
+
+        function bukaModalIzinFiturUser(hwid, nama, appType = 'UBMI') {
             if (!apakahAdminAktif()) return;
             window.currentIzinFiturHwid = hwid;
             window.currentIzinFiturNama = nama;
+            window.currentIzinFiturApp = (appType === 'ADITYA') ? 'ADITYA' : 'UBMI';
 
-            document.getElementById('judul-modal-izin-fitur').textContent = `🎛️ Izin Fitur: ${nama}`;
+            let isAdit = (window.currentIzinFiturApp === 'ADITYA');
+            let listDef = isAdit ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
+            let fbField = isAdit ? 'allowedFeaturesAditya' : 'allowedFeatures';
+
+            document.getElementById('judul-modal-izin-fitur').textContent = `🎛️ Izin ${window.currentIzinFiturApp}: ${nama}`;
             document.getElementById('sub-modal-izin-fitur').textContent = hwid;
+
+            let bU = document.getElementById('btn-tab-izin-ubmi');
+            let bA = document.getElementById('btn-tab-izin-aditya');
+            if (bU && bA) {
+                bU.style.background = !isAdit ? '#2563eb' : '#e2e8f0';
+                bU.style.color = !isAdit ? '#fff' : '#334155';
+                bA.style.background = isAdit ? '#059669' : '#e2e8f0';
+                bA.style.color = isAdit ? '#fff' : '#334155';
+            }
+
+            let presetGrid = document.getElementById('preset-izin-fitur-grid');
+            if (presetGrid) {
+                if (isAdit) {
+                    presetGrid.innerHTML = `
+                        <button type="button" onclick="terapkanPresetFiturUser('ALL')" style="padding:6px 4px; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✅ Semua (21)</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('NONE')" style="padding:6px 4px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">❌ Matikan Semua (0)</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('PETIR_BANK')" style="padding:6px 4px; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">⚡ Hanya Petir & Bank</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('ADIT_12')" style="padding:6px 4px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">📋 Paket Standar (12)</button>
+                    `;
+                } else {
+                    presetGrid.innerHTML = `
+                        <button type="button" onclick="terapkanPresetFiturUser('ALL')" style="padding:6px 4px; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✅ Semua (22)</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('NONE')" style="padding:6px 4px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">❌ Matikan Semua (0)</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('EDIT_ONLY')" style="padding:6px 4px; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✏️ Hanya Edit Rincian</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('BASIC_11')" style="padding:6px 4px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">⚡ Paket Dasar (11)</button>
+                    `;
+                }
+            }
+
             let listEl = document.getElementById('list-checkbox-izin-fitur');
             listEl.innerHTML = '<div style="text-align:center; padding:12px; color:#64748b;">⏳ Membaca izin fitur...</div>';
             document.getElementById('modal-izin-fitur-user').style.display = 'flex';
 
-            database.ref('KalkulatorPati5/KontrolScript/' + hwid + '/allowedFeatures').once('value').then(snap => {
+            database.ref('KalkulatorPati5/KontrolScript/' + hwid + '/' + fbField).once('value').then(snap => {
                 let curMap = snap.val();
                 listEl.innerHTML = '';
-                DAFTAR_FITUR_UBMI.forEach(f => {
-                    let isOn = (!curMap || typeof curMap !== 'object') ? true : (curMap[f.key] !== false);
+                listDef.forEach(f => {
+                    let isOn = (!curMap || typeof curMap !== 'object')
+                        ? !f.defaultOff
+                        : (curMap[f.key] === undefined ? !f.defaultOff : Boolean(curMap[f.key]));
                     let row = document.createElement('label');
                     row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer; font-size:11px; font-weight:600; color:#1e293b;';
                     row.innerHTML = `
                         <span style="flex:1;">${f.label}</span>
-                        <input type="checkbox" data-fkey="${f.key}" ${isOn ? 'checked' : ''} onchange="perbaruiCounterIzinFiturModal()" style="width:17px; height:17px; flex:none; accent-color:#2563eb; cursor:pointer;">
+                        <input type="checkbox" data-fkey="${f.key}" ${isOn ? 'checked' : ''} onchange="perbaruiCounterIzinFiturModal()" style="width:17px; height:17px; flex:none; accent-color:${isAdit ? '#059669' : '#2563eb'}; cursor:pointer;">
                     `;
                     listEl.appendChild(row);
                 });
@@ -4214,27 +4303,38 @@
                 else if (presetName === 'NONE') chk.checked = false;
                 else if (presetName === 'EDIT_ONLY') chk.checked = (k === 'editRincian');
                 else if (presetName === 'BASIC_11') chk.checked = PRESET_DASAR_11_KEYS.has(k);
+                else if (presetName === 'PETIR_BANK') chk.checked = (k === 'tombolPetir' || k === 'bankNasabah');
+                else if (presetName === 'ADIT_12') chk.checked = PRESET_ADITYA_STANDAR_12_KEYS.has(k);
             });
             perbaruiCounterIzinFiturModal();
         }
 
         function simpanIzinFiturUserKeFirebase() {
             if (!apakahAdminAktif() || !window.currentIzinFiturHwid) return;
+            let isAdit = (window.currentIzinFiturApp === 'ADITYA');
+            let listDef = isAdit ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
+            let fbField = isAdit ? 'allowedFeaturesAditya' : 'allowedFeatures';
+
             let mapObj = {};
             let onCount = 0;
+            let isAllDefault = true;
             document.querySelectorAll('#list-checkbox-izin-fitur input[type="checkbox"]').forEach(chk => {
+                let k = chk.dataset.fkey;
                 let isOn = Boolean(chk.checked);
-                mapObj[chk.dataset.fkey] = isOn;
+                mapObj[k] = isOn;
                 if (isOn) onCount++;
+                let defItem = listDef.find(x => x.key === k);
+                let defState = defItem ? !defItem.defaultOff : true;
+                if (isOn !== defState) isAllDefault = false;
             });
 
-            // Jika semua 22 aktif, simpan null agar ringan; jika dibatasi (misal 1/22 atau 11/22), simpan peta lengkapnya!
-            let valueToSave = (onCount === DAFTAR_FITUR_UBMI.length) ? null : mapObj;
-            database.ref('KalkulatorPati5/KontrolScript/' + window.currentIzinFiturHwid).update({
-                allowedFeatures: valueToSave,
-                updatedAt: Date.now()
-            }).then(() => {
-                showToast(`✅ Izin fitur ${window.currentIzinFiturNama} disimpan (${onCount}/${DAFTAR_FITUR_UBMI.length} aktif)!`);
+            // Jika persis bawaan (tanpa pembatasan), simpan null agar ringan; jika disesuaikan, simpan peta lengkapnya!
+            let valueToSave = isAllDefault ? null : mapObj;
+            let payload = { updatedAt: Date.now() };
+            payload[fbField] = valueToSave;
+
+            database.ref('KalkulatorPati5/KontrolScript/' + window.currentIzinFiturHwid).update(payload).then(() => {
+                showToast(`✅ Izin fitur ${window.currentIzinFiturApp} (${window.currentIzinFiturNama}) disimpan (${onCount}/${listDef.length} aktif)!`);
                 tutupModalIzinFiturUser();
                 muatDaftarKontrolUserAdmin();
             });
