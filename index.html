@@ -365,8 +365,6 @@
 
     <div class="tab-container">
         <button id="tab-storan" class="tab-btn active" onclick="bukaTab(event, 'menu-storan')">💰 Storan</button>
-        <button id="tab-rekap" class="tab-btn" onclick="bukaTab(event, 'menu-rekap'); tarikRekapBulananDariUBMI(true);">📝 Rekap</button>
-        <button id="tab-target" class="tab-btn" onclick="bukaTab(event, 'menu-target')">🎯 Target</button>
         <button id="tab-nasabah" class="tab-btn" onclick="bukaTab(event, 'menu-nasabah')">👥 Nasabah</button>
         <button id="tab-tf" class="tab-btn" onclick="bukaTab(event, 'menu-tf')">🏦 TF Klp</button>
         <button id="tab-saldo" class="tab-btn" onclick="bukaTab(event, 'menu-saldo')">📋 Saldo</button>
@@ -398,9 +396,7 @@
                         <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:bold;"><input type="checkbox" id="chk_auto_drop" onchange="simpanSaklarOtomatisDetail()" style="width:15px; height:15px; flex:none;"> 💸 Drop Baru & PL</label>
                         <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:bold;"><input type="checkbox" id="chk_auto_stort" onchange="simpanSaklarOtomatisDetail()" style="width:15px; height:15px; flex:none;"> 💰 Storting Hari Ini</label>
                         <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:bold;"><input type="checkbox" id="chk_auto_tf" onchange="simpanSaklarOtomatisDetail()" style="width:15px; height:15px; flex:none;"> 🏦 TF Bank UBMI</label>
-                        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:bold;"><input type="checkbox" id="chk_auto_cmmbml" onchange="simpanSaklarOtomatisDetail()" style="width:15px; height:15px; flex:none;"> 📊 Angsuran CM/MB/ML</label>
-                        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:bold;"><input type="checkbox" id="chk_auto_rekap" onchange="simpanSaklarOtomatisDetail()" style="width:15px; height:15px; flex:none;"> 📝 Tabel & Rekap Lalu</label>
-                        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:bold;"><input type="checkbox" id="chk_auto_target" onchange="simpanSaklarOtomatisDetail()" style="width:15px; height:15px; flex:none;"> 🎯 Target & Pengajuan</label>
+                        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:bold;"><input type="checkbox" id="chk_auto_target" onchange="simpanSaklarOtomatisDetail()" style="width:15px; height:15px; flex:none;"> 🎯 Target Murni Aditya</label>
                     </div>
                 </div>
                 <button type="button" class="sync-bridge-btn" style="background:linear-gradient(135deg,#059669,#10b981);" onclick="tarikDataHariIniDariUBMI(false, true)">📥 Tarik UBMI</button>
@@ -584,120 +580,6 @@
         </div>
     </div>
 
-    <!-- TABS REKAP -->
-    <div id="menu-rekap" class="tab-content">
-        <div class="card">
-            <h3>
-                <span>1. Rekap Harian (Lalu)</span>
-                <button type="button" onclick="tarikRekapBulananDariUBMI()" style="background:#059669; color:#fff; border:none; padding:4px 8px; border-radius:5px; font-size:10px; font-weight:bold; cursor:pointer;">📥 Tarik Rekap UBMI</button>
-            </h3>
-            <div style="display: none;"><input type="text" id="d1"><input type="text" id="s1"><input type="text" id="drRec"><input type="text" id="stRec"></div>
-            
-            <div class="grid-3" style="margin-bottom: 8px;">
-                <div><label>Drop Lalu</label><input type="text" inputmode="numeric" id="d2" oninput="formatRibuan(this); hitungSemua()" placeholder="0" style="padding:5px;"></div>
-                <div><label>Stort Lalu</label><input type="text" inputmode="numeric" id="s2" oninput="formatRibuan(this); hitungSemua()" placeholder="0" style="padding:5px;"></div>
-                <div><label>Sirk Lalu</label><input type="text" inputmode="numeric" id="siRec" oninput="formatRibuan(this); hitungSemua()" placeholder="0" style="padding:5px;"></div>
-            </div>
-            
-            <div id="box_rumus_rekap" style="background: #eaf4ff; color: #004085; padding: 6px 10px; border-radius: 4px; font-size: 11px; border-left: 4px solid #007bff; letter-spacing: 0.2px;">
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>2. Hitung CM, MB, ML</h3>
-            <table class="tabel-rekap">
-                <tr><th>Data</th><th>CM</th><th>MB</th><th>ML</th></tr>
-                <tr><td class="label-cell">Angsuran</td>
-                    <td><input type="text" inputmode="numeric" id="a1" oninput="formatRibuan(this); hitungSemua()"></td>
-                    <td><input type="text" inputmode="numeric" id="a2" oninput="formatRibuan(this); hitungSemua()"></td>
-                    <td><input type="text" inputmode="numeric" id="a3" oninput="formatRibuan(this); hitungSemua()"></td>
-                </tr>
-                <tr><td class="label-cell">Jumlah</td>
-                    <td><input type="text" inputmode="numeric" id="j1" oninput="formatRibuan(this); hitungSemua()"></td>
-                    <td><input type="text" inputmode="numeric" id="j2" oninput="formatRibuan(this); hitungSemua()"></td>
-                    <td><input type="text" inputmode="numeric" id="j3" oninput="formatRibuan(this); hitungSemua()"></td>
-                </tr>
-                <tr><td class="label-cell">Saldo</td>
-                    <td><input type="text" inputmode="numeric" id="sa1" oninput="formatRibuan(this); hitungSemua()"></td>
-                    <td><input type="text" inputmode="numeric" id="sa2" oninput="formatRibuan(this); hitungSemua()"></td>
-                    <td><input type="text" inputmode="numeric" id="sa3" oninput="formatRibuan(this); hitungSemua()"></td>
-                </tr>
-                <tr><td class="label-cell">Program</td>
-                    <td><input type="text" inputmode="decimal" id="p1" placeholder="Mis: 54" oninput="this.value=this.value.replace(/[^0-9.,]/g,'').replace('.',','); hitungSemua()"></td>
-                    <td><input type="text" inputmode="decimal" id="p2" placeholder="Mis: 46,9" oninput="this.value=this.value.replace(/[^0-9.,]/g,'').replace('.',','); hitungSemua()"></td>
-                    <td>-</td>
-                </tr>
-                <tr><td class="label-cell">Hasil</td>
-                    <td class="hasil-cell" id="res1">-</td><td class="hasil-cell" id="res2">-</td><td class="hasil-cell" id="res3">-</td>
-                </tr>
-            </table>
-            <div style="display:flex; gap:6px; margin-top:8px;">
-                <button class="btn-hapus" style="flex:1;" onclick="hapusData('rekap')">🗑️ Reset Rekap</button>
-                <button id="btn_undo_rekap" onclick="kembalikanResetTerakhir()" style="display:none; flex:1; border:none; background:#0284c7; color:white; border-radius:4px; font-weight:bold; font-size:12px; cursor:pointer;">↩️ Kembalikan</button>
-            </div>
-        </div>
-
-        <div class="card" style="padding: 6px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
-                <h3 style="margin: 0; border: none; padding: 0;"><span id="judul-tabel">📋 Tabel Rekap</span></h3>
-                <input type="month" id="input_bulan_rekap" onchange="gantiBulanView()" style="width: auto; padding: 2px 4px; font-size: 11px; border: 1px solid #ccc; border-radius: 4px; outline:none;" title="Pilih riwayat bulan sebelumnya">
-            </div>
-            
-            <div class="table-wrapper">
-                <table class="ledger-table tabel-storan-ui">
-                    <thead>
-                        <tr><th class="hari-col">Hari</th><th>Drop</th><th>Jml Drop</th><th>Stort</th><th>Jml Stort</th><th>Sld Sirk</th><th>Angs CM</th><th>Jml CM</th><th>Sld CM</th><th>% CM</th><th>Angs MB</th><th>Jml MB</th><th>Sld MB</th><th>% MB</th><th>Angs ML</th><th>Jml ML</th><th>Sld ML</th></tr>
-                    </thead>
-                    <tbody id="body-tabel"></tbody>
-                </table>
-            </div>
-            <div class="btn-group">
-                <button class="btn-salin btn-salin-tabel" onclick="exportKeCSV('tabel-storan-ui', 'Rekap')">📊 Unduh Excel</button>
-                <button class="btn-hapus btn-hapus-tabel" onclick="hapusTabel()">⚠️ Kosongkan Tabel</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- TABS TARGET -->
-    <div id="menu-target" class="tab-content">
-        <div class="card">
-            <h3><span>🎯 Target Harian</span></h3>
-            <div style="display: flex; justify-content: space-between; background: #e9ecef; padding: 8px; border-radius: 4px; margin-bottom: 10px; font-size: 10px;">
-                <div class="info-badge" style="background:#007bff; color:white;">Total HK: <input type="number" id="info-hk-total" class="hk-input" readonly></div>
-                <div class="info-badge" style="background:#28a745; color:white;">Dilalui: <input type="number" id="info-hk-lalu" class="hk-input" readonly></div>
-                <div class="info-badge" style="background:#dc3545; color:white;">Sisa HK: <input type="number" id="info-hk-sisa" class="hk-input" readonly></div>
-            </div>
-
-            <div class="flex-row">
-                <div style="flex:1;"><label style="font-size:10px; font-weight:bold; color:#555;">Program Drop:</label><input type="text" inputmode="numeric" id="tg_program" oninput="formatRibuan(this); hitungSemua();" placeholder="(Rp)"></div>
-                <div style="flex:1;"><label style="font-size:10px; font-weight:bold; color:#555;">Index (%):</label><input type="number" id="tg_index" oninput="hitungSemua();" placeholder="123"></div>
-            </div>
-
-            <div class="res-box" id="res_kekuatan" style="margin-top: 8px; text-align: center;">
-                Kekuatan Program <span id="label_kekuatan_hari">Hari Ini</span><br><span style="font-size:18px; color:#0056b3;" id="disp_kekuatan">0</span>
-            </div>
-
-            <div class="grid-2">
-                <div class="res-box" style="margin-bottom:0; background:#fff3cd; border-color:#ffc107; color:#856404; text-align:center;">Cari Drop / Sisa<br><span style="font-size:14px;" id="disp_caridrop">0</span></div>
-                <div class="res-box" style="margin-bottom:0; background:#d4edda; border-color:#28a745; color:#155724; text-align:center;">Target Stort / Sisa<br><span style="font-size:14px;" id="disp_targetstort">0</span></div>
-            </div>
-        </div>
-
-        <div class="card" style="padding: 6px;">
-            <h3 style="margin: 4px;"><span id="judul-tabel-target">📋 Tabel Target</span></h3>
-            <div class="table-wrapper" style="overflow-x: auto;">
-                <table class="ledger-table tabel-target-ui">
-                    <thead><tr><th class="hari-col">Hari</th><th>Kekuatan</th><th>Cari Drop</th><th>Stort / Hari</th><th>Pengajuan</th><th>Gagalkan</th></tr></thead>
-                    <tbody id="body-tabel-target"></tbody>
-                </table>
-            </div>
-            <div class="btn-group">
-                <button class="btn-salin btn-salin-tabel" onclick="exportKeCSV('tabel-target-ui', 'Target')">📊 Unduh Excel</button>
-                <button class="btn-hapus btn-hapus-tabel" onclick="resetTarget()">⚠️ Reset</button>
-            </div>
-        </div>
-    </div>
-    
     <!-- ================= TABS NASABAH ULTRA PRO (PETIR ADITYA + TOMBOL CEPAT) ================= -->
     <div id="menu-nasabah" class="tab-content" style="position: relative;">
         <div class="card" style="margin-bottom: 6px; padding: 8px;">
@@ -715,6 +597,10 @@
                 <span class="hari-chip" onclick="pilihFilterHariNasabah('Jum\'at', this)">Jum'at</span>
                 <span class="hari-chip" onclick="pilihFilterHariNasabah('Sabtu', this)">Sabtu</span>
                 <span class="hari-chip" onclick="pilihFilterHariNasabah('SIAP_PL', this)" style="border-color:#10b981; color:#047857;">🎯 Bisa PL</span>
+            </div>
+            <div id="box-monitor-open-km" style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:#fffbeb; border:1px solid #fcd34d; border-radius:6px; padding:6px 8px; font-size:11px;">
+                <span id="txt-monitor-open-km" style="font-weight:bold; color:#92400e;">⏳ Tunggu ACC KM: 0 • 🎯 Siap PL: 0</span>
+                <button type="button" onclick="kirimDaftarOpenKeWaKM()" style="background:#25D366; color:#fff; border:none; border-radius:5px; padding:4px 8px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap;">📲 Minta ACC KM</button>
             </div>
         </div>
 
@@ -984,6 +870,35 @@
             </div>
 
             <div id="list-admin-kontrol-user" style="display:flex; flex-direction:column; gap:8px; max-height:62vh; overflow-y:auto; padding-right:2px;"></div>
+        </div>
+
+        <!-- Modal Atur Izin Per-Fitur UBMI untuk Perangkat Teman -->
+        <div id="modal-izin-fitur-user" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:99999; justify-content:center; align-items:center; padding:12px;">
+            <div style="background:#fff; width:100%; max-width:360px; max-height:86vh; border-radius:12px; padding:12px; border:2px solid #2563eb; display:flex; flex-direction:column; gap:8px; box-shadow:0 12px 30px rgba(0,0,0,0.45); overflow:hidden;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:6px; flex-shrink:0;">
+                    <div>
+                        <b id="judul-modal-izin-fitur" style="font-size:13px; color:#1e40af;">🎛️ Atur Izin Fitur UBMI</b>
+                        <div id="sub-modal-izin-fitur" style="font-size:10px; color:#64748b; font-family:monospace;"></div>
+                    </div>
+                    <span onclick="tutupModalIzinFiturUser()" style="cursor:pointer; font-size:15px; font-weight:bold; color:#64748b; padding:2px 6px;">✖</span>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; flex-shrink:0;">
+                    <button type="button" onclick="terapkanPresetFiturUser('ALL')" style="padding:6px 4px; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✅ Semua (22)</button>
+                    <button type="button" onclick="terapkanPresetFiturUser('NONE')" style="padding:6px 4px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">❌ Matikan Semua (0)</button>
+                    <button type="button" onclick="terapkanPresetFiturUser('EDIT_ONLY')" style="padding:6px 4px; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✏️ Hanya Edit Rincian</button>
+                    <button type="button" onclick="terapkanPresetFiturUser('BASIC_11')" style="padding:6px 4px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">⚡ Paket Dasar (11)</button>
+                </div>
+
+                <div id="counter-izin-fitur-user" style="text-align:center; font-size:11px; font-weight:800; color:#1e3a8a; background:#f1f5f9; padding:5px; border-radius:6px; flex-shrink:0;">Terpilih: 22 / 22 fitur</div>
+
+                <div id="list-checkbox-izin-fitur" style="flex:1 1 auto; overflow-y:auto; max-height:46vh; display:flex; flex-direction:column; gap:4px; padding-right:2px;"></div>
+
+                <div style="display:flex; gap:6px; flex-shrink:0; border-top:1px solid #e2e8f0; padding-top:8px;">
+                    <button type="button" onclick="simpanIzinFiturUserKeFirebase()" style="flex:1.5; padding:9px; background:#059669; color:#fff; border:none; border-radius:7px; font-weight:bold; font-size:12px; cursor:pointer;">💾 Simpan Izin Fitur</button>
+                    <button type="button" onclick="tutupModalIzinFiturUser()" style="flex:1; padding:9px; background:#64748b; color:#fff; border:none; border-radius:7px; font-weight:bold; font-size:12px; cursor:pointer;">Batal</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -2083,6 +1998,7 @@
             if(filtered.length === 0) {
                 container.innerHTML = '<div style="padding:20px; text-align:center; color:#999; font-style:italic;">Belum ada data nasabah. Tekan ➕ Tambah atau 📥 UBMI.</div>';
             }
+            perbaruiMonitorOpenDanSiapPL();
         }
 
         function bayarInstan(id) {
@@ -2637,6 +2553,7 @@
         }
 
         function simpanTabel() {
+            if (!document.getElementById('body-tabel')) return;
             let dataTabel = {}; 
             let parts = selectedBulanTahun.split('-'); let tahun = parseInt(parts[0]); let bulan = parseInt(parts[1]) - 1; 
             let jmlHari = new Date(tahun, bulan + 1, 0).getDate();
@@ -2845,6 +2762,7 @@
         }
 
         function kalkulasiTabelTarget() {
+            if (!document.getElementById('info-hk-total')) return;
             let parts = selectedBulanTahun.split('-'); let tahun = parseInt(parts[0]); let bulan = parseInt(parts[1]) - 1;
             let isBulanIni = (selectedBulanTahun === getBulanTahunString());
             let tglHariIni = isBulanIni ? new Date().getDate() : 32; 
@@ -3420,8 +3338,8 @@
                     <div style="font-size: 19px; color: #2ecc71; margin-bottom: 6px;">BULAN INI (A) : <b id="masterSaldoA">0</b></div>
                     <div style="font-size: 19px; color: #f1c40f; margin-bottom: 12px;">SALDO (S) : <b id="masterSaldoS">0</b></div>
 
-                    <button type="button" onclick="kirimHasilSaldoKeTabRekap()" style="width:100%; padding:11px; background:#007bff; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:12.5px; cursor:pointer; box-shadow:0 3px 6px rgba(0,0,0,0.25);">
-                        📲 Masukkan Saldo CM, MB, ML ke Tab Rekap
+                    <button type="button" onclick="salinRingkasanSaldoKeWA()" style="width:100%; padding:11px; background:#25D366; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:12.5px; cursor:pointer; box-shadow:0 3px 6px rgba(0,0,0,0.25);">
+                        📋 Salin Ringkasan Saldo & Angsuran (WA)
                     </button>
                 </div>`;
 
@@ -3431,29 +3349,64 @@
             }
         }
 
-        function kirimHasilSaldoKeTabRekap() {
+        function salinRingkasanSaldoKeWA() {
             if (!window.saldoTotalGroups || window.saldoTotalGroups === 0) return;
-
-            let sML = 0, sMB = 0, sCM = 0;
+            let lines = [`*RINGKASAN SALDO & ANGSURAN (${getTodayString()})*`, ''];
             for (let i = 0; i < window.saldoTotalGroups; i++) {
                 let meta = window.saldoGroupMeta[i] || {};
+                let elA = document.getElementById(`finalSaldoA_${i}`);
                 let elS = document.getElementById(`finalSaldoS_${i}`);
-                let valS = elS ? parseFloat(elS.innerText.replace(/\./g, '').replace(/,/g, '') || '0') : 0;
-                if (valS >= 10000) valS = Math.round(valS / 1000);
-
-                let gType = (meta.type || '').toUpperCase();
-                if (gType === 'ML' || i === 0) sML += valS;
-                else if (gType === 'MB' || i === 1) sMB += valS;
-                else if (gType === 'CM' || i === 2) sCM += valS;
+                let tA = elA ? elA.innerText : '0';
+                let tS = elS ? elS.innerText : '0';
+                lines.push(`• ${meta.month || 'Grup ' + (i+1)}: A = ${tA} | S = ${tS}`);
             }
+            let totA = document.getElementById('masterSaldoA')?.innerText || '0';
+            let totS = document.getElementById('masterSaldoS')?.innerText || '0';
+            lines.push('------------------------');
+            lines.push(`*TOTAL A:* ${totA}`);
+            lines.push(`*TOTAL S:* ${totS}`);
+            let txt = lines.join('\n');
+            if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+            showToast('📋 Ringkasan Saldo disalin! Membuka WA...');
+            window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+        }
 
-            if (sCM > 0) { let el = document.getElementById('sa1'); if (el) { el.value = String(sCM); formatRibuan(el); } }
-            if (sMB > 0) { let el = document.getElementById('sa2'); if (el) { el.value = String(sMB); formatRibuan(el); } }
-            if (sML > 0) { let el = document.getElementById('sa3'); if (el) { el.value = String(sML); formatRibuan(el); } }
+        function perbaruiMonitorOpenDanSiapPL() {
+            let txtEl = document.getElementById('txt-monitor-open-km');
+            if (!txtEl) return;
+            let openList = [];
+            try {
+                let rawMaster = bacaJembatanApk('tm_master_server_db', '');
+                let mDb = rawMaster ? JSON.parse(rawMaster) : {};
+                if (mDb && mDb.ubmi && Array.isArray(mDb.ubmi.open_list)) {
+                    openList = mDb.ubmi.open_list;
+                }
+            } catch(e) {}
+            let siapPlCount = (dataNasabah || []).filter(n => {
+                let dropPokok = Math.round((n.p || 650000) / 1.3);
+                return n.s > 0 && n.s <= Math.round(dropPokok * 0.45);
+            }).length;
+            window.cachedOpenKmList = openList;
+            txtEl.textContent = `⏳ Tunggu ACC KM: ${openList.length} • 🎯 Siap PL: ${siapPlCount}`;
+        }
 
-            hitungSemua();
-            bukaTab({ currentTarget: document.getElementById('tab-rekap') }, 'menu-rekap');
-            showToast("✅ Saldo CM, MB, & ML berhasil dimasukkan ke Tab Rekap!");
+        function kirimDaftarOpenKeWaKM() {
+            perbaruiMonitorOpenDanSiapPL();
+            let list = window.cachedOpenKmList || [];
+            if (list.length === 0) {
+                showToast('ℹ️ Tidak ada pengajuan status OPEN di memori UBMI.', true);
+                return;
+            }
+            let lines = [`Mohon ACC pengajuan berikut Pak KM (${getTodayString()}):`, ''];
+            list.forEach((it, idx) => {
+                let nomStr = Number(it.nominal || 500000).toLocaleString('id-ID');
+                lines.push(`${idx + 1}. *${it.nama}*${it.id ? ' (No. ' + it.id + ')' : ''}`);
+                lines.push(`   Pinj ke-${it.ke || 1} | Rp ${nomStr}${it.tgl_drop ? ' | Drop: ' + it.tgl_drop : ''}`);
+            });
+            lines.push('', 'Terima kasih Pak 🙏');
+            let teks = lines.join('\n');
+            if (navigator.clipboard) navigator.clipboard.writeText(teks).catch(() => {});
+            window.open(`https://wa.me/?text=${encodeURIComponent(teks)}`, '_blank');
         }
 
         function prosesDataSaldo() {
@@ -4090,8 +4043,9 @@
                     let isActiveLicense = !isDeleted && (info.active !== undefined ? Boolean(info.active) : true);
                     let allowAditya = !isDeleted && (info.allowAditya !== undefined ? Boolean(info.allowAditya) : true);
                     let allowUsber = !isDeleted && (info.allowUsber !== undefined ? Boolean(info.allowUsber) : true);
+                    let allowedFeatures = (info.allowedFeatures && typeof info.allowedFeatures === 'object') ? info.allowedFeatures : null;
                     let isOnline = !isDeleted && ((Date.now() - lastSeen) < (10 * 60 * 1000));
-                    rows.push({ hwid, nama, lastSeen, lastApp, allowAditya, allowUsber, isOnline, isPending, isActiveLicense, isDeleted });
+                    rows.push({ hwid, nama, lastSeen, lastApp, allowAditya, allowUsber, allowedFeatures, isOnline, isPending, isActiveLicense, isDeleted });
                 });
 
                 rows.sort((a, b) => {
@@ -4148,14 +4102,17 @@
                                     ✅ Terima & Beri Nama
                                 </button>
                             ` : `
-                                <button type="button" ${isAdminRow ? 'disabled' : ''} onclick="ubahKontrolScriptUser('${u.hwid}', 'allowAditya', ${!u.allowAditya}, '${u.nama.replace(/'/g, "\\'")}')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.allowAditya ? '#10b981' : '#dc2626'}; cursor:pointer;">
-                                    Aditya: ${u.allowAditya ? 'ON ✅' : 'OFF ❌'}
+                                <button type="button" ${isAdminRow ? 'disabled' : ''} onclick="ubahKontrolScriptUser('${u.hwid}', 'allowAditya', ${!u.allowAditya}, '${u.nama.replace(/'/g, "\\'")}')" style="flex:1; padding:6px 3px; border:none; border-radius:6px; font-size:9.5px; font-weight:bold; color:#fff; background:${u.allowAditya ? '#10b981' : '#dc2626'}; cursor:pointer;">
+                                    Aditya: ${u.allowAditya ? 'ON' : 'OFF'}
                                 </button>
-                                <button type="button" ${isAdminRow ? 'disabled' : ''} onclick="ubahKontrolScriptUser('${u.hwid}', 'allowUsber', ${!u.allowUsber}, '${u.nama.replace(/'/g, "\\'")}')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.allowUsber ? '#2563eb' : '#dc2626'}; cursor:pointer;">
-                                    UBMI: ${u.allowUsber ? 'ON ✅' : 'OFF ❌'}
+                                <button type="button" ${isAdminRow ? 'disabled' : ''} onclick="ubahKontrolScriptUser('${u.hwid}', 'allowUsber', ${!u.allowUsber}, '${u.nama.replace(/'/g, "\\'")}')" style="flex:1; padding:6px 3px; border:none; border-radius:6px; font-size:9.5px; font-weight:bold; color:#fff; background:${u.allowUsber ? '#2563eb' : '#dc2626'}; cursor:pointer;">
+                                    UBMI: ${u.allowUsber ? 'ON' : 'OFF'}
                                 </button>
                                 ${!isAdminRow ? `
-                                <button type="button" onclick="ubahKontrolScriptUser('${u.hwid}', 'active', ${!u.isActiveLicense}, '${u.nama.replace(/'/g, "\\'")}')" style="padding:6px 8px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.isActiveLicense ? '#64748b' : '#dc2626'}; cursor:pointer;" title="Kunci atau Buka Akses Perangkat">
+                                <button type="button" onclick="bukaModalIzinFiturUser('${u.hwid}', '${u.nama.replace(/'/g, "\\'")}')" style="flex:1.15; padding:6px 4px; border:none; border-radius:6px; font-size:9.5px; font-weight:bold; color:#fff; background:${hitungJumlahFiturAktifUser(u.allowedFeatures) < DAFTAR_FITUR_UBMI.length ? '#7c3aed' : '#0f766e'}; cursor:pointer;" title="Pilih fitur UBMI yang diizinkan untuk perangkat ini">
+                                    🎛️ Fitur (${hitungJumlahFiturAktifUser(u.allowedFeatures)}/${DAFTAR_FITUR_UBMI.length})
+                                </button>
+                                <button type="button" onclick="ubahKontrolScriptUser('${u.hwid}', 'active', ${!u.isActiveLicense}, '${u.nama.replace(/'/g, "\\'")}')" style="padding:6px 7px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.isActiveLicense ? '#64748b' : '#dc2626'}; cursor:pointer;" title="Kunci atau Buka Akses Perangkat">
                                     ${u.isActiveLicense ? '🔓' : '🔒'}
                                 </button>` : ''}
                             `)}
@@ -4163,6 +4120,123 @@
                     `;
                     container.appendChild(card);
                 });
+            });
+        }
+
+        const DAFTAR_FITUR_UBMI = [
+            { key: 'editRincian', label: '✏️ Simulasi Rincian & Edit Tgl/Sisa' },
+            { key: 'shortcut', label: '⚡ Tombol Cepat Angsuran (Hijau/Biru)' },
+            { key: 'masterZero', label: '🔴 Tombol Master A(0)➔0' },
+            { key: 'murniBadge', label: '🎯 Angka Murni & Warna Indikator' },
+            { key: 'tfWidget', label: '🏦 Mesin Hitung & Stempel TF' },
+            { key: 'lipatFilter', label: '🔼 Lipat/Buka Kotak Filter Atas' },
+            { key: 'filterPlKasir', label: '🎯 Filter Bisa PL & Info Kunci Kasir' },
+            { key: 'quicknav', label: '🧭 Bar Pintasan Menu Atas (4 Tab)' },
+            { key: 'autocopy', label: '📋 Tahan Copy NIK & Tap Tgl Antrean' },
+            { key: 'inlineDbPl', label: '🟢 Tombol Tembak DB & PL di Atas' },
+            { key: 'badgeKePl', label: '🏷️ Label K2•8x & (bisa pl) di Tgl' },
+            { key: 'crashBadge', label: '📊 Angka Crash di Sebelah Alamat' },
+            { key: 'autoCrashBg', label: '🔄 Cek Crash Otomatis Latar Belakang' },
+            { key: 'gandenganTg', label: '🔗 Nama Gandengan (tg.nama)' },
+            { key: 'rekapPersen', label: '📈 Kolom % CM, % MB & Target Rekap' },
+            { key: 'quickdrop', label: '💸 Pintasan Drop, Tunda & ACC (BT)' },
+            { key: 'autoLunasDrop', label: '🎉 Auto-Lunas Pinjaman Lama Saat Drop' },
+            { key: 'hitung', label: '🧮 Tombol Hitung Bln & Kirim Saldo' },
+            { key: 'tarikdata', label: '📥 Tombol Tarik Data Kalkulator' },
+            { key: 'bgSyncRekap', label: '⚡ Sinkron Latar Belakang Rekap & Saldo' },
+            { key: 'autoLoginKeep', label: '🔑 Auto-Login & Jaga Sesi Anti-Logout' },
+            { key: 'ktp', label: '📸 Tombol KTP Lens' }
+        ];
+
+        const PRESET_DASAR_11_KEYS = new Set([
+            'editRincian', 'shortcut', 'murniBadge', 'tfWidget', 'lipatFilter',
+            'quicknav', 'autocopy', 'badgeKePl', 'gandenganTg', 'rekapPersen', 'autoLoginKeep'
+        ]);
+
+        window.operatorCachedAllowedMap = {};
+        window.currentIzinFiturHwid = '';
+        window.currentIzinFiturNama = '';
+
+        function hitungJumlahFiturAktifUser(allowedObj) {
+            if (!allowedObj || typeof allowedObj !== 'object') return DAFTAR_FITUR_UBMI.length;
+            let cnt = 0;
+            DAFTAR_FITUR_UBMI.forEach(f => {
+                if (allowedObj[f.key] !== false) cnt++;
+            });
+            return cnt;
+        }
+
+        function perbaruiCounterIzinFiturModal() {
+            let boxes = document.querySelectorAll('#list-checkbox-izin-fitur input[type="checkbox"]');
+            let checked = 0;
+            boxes.forEach(b => { if (b.checked) checked++; });
+            let cEl = document.getElementById('counter-izin-fitur-user');
+            if (cEl) cEl.textContent = `Terpilih: ${checked} / ${DAFTAR_FITUR_UBMI.length} fitur UBMI diizinkan`;
+        }
+
+        function bukaModalIzinFiturUser(hwid, nama) {
+            if (!apakahAdminAktif()) return;
+            window.currentIzinFiturHwid = hwid;
+            window.currentIzinFiturNama = nama;
+
+            document.getElementById('judul-modal-izin-fitur').textContent = `🎛️ Izin Fitur: ${nama}`;
+            document.getElementById('sub-modal-izin-fitur').textContent = hwid;
+            let listEl = document.getElementById('list-checkbox-izin-fitur');
+            listEl.innerHTML = '<div style="text-align:center; padding:12px; color:#64748b;">⏳ Membaca izin fitur...</div>';
+            document.getElementById('modal-izin-fitur-user').style.display = 'flex';
+
+            database.ref('KalkulatorPati5/KontrolScript/' + hwid + '/allowedFeatures').once('value').then(snap => {
+                let curMap = snap.val();
+                listEl.innerHTML = '';
+                DAFTAR_FITUR_UBMI.forEach(f => {
+                    let isOn = (!curMap || typeof curMap !== 'object') ? true : (curMap[f.key] !== false);
+                    let row = document.createElement('label');
+                    row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer; font-size:11px; font-weight:600; color:#1e293b;';
+                    row.innerHTML = `
+                        <span style="flex:1;">${f.label}</span>
+                        <input type="checkbox" data-fkey="${f.key}" ${isOn ? 'checked' : ''} onchange="perbaruiCounterIzinFiturModal()" style="width:17px; height:17px; flex:none; accent-color:#2563eb; cursor:pointer;">
+                    `;
+                    listEl.appendChild(row);
+                });
+                perbaruiCounterIzinFiturModal();
+            });
+        }
+
+        function tutupModalIzinFiturUser() {
+            document.getElementById('modal-izin-fitur-user').style.display = 'none';
+            window.currentIzinFiturHwid = '';
+        }
+
+        function terapkanPresetFiturUser(presetName) {
+            document.querySelectorAll('#list-checkbox-izin-fitur input[type="checkbox"]').forEach(chk => {
+                let k = chk.dataset.fkey;
+                if (presetName === 'ALL') chk.checked = true;
+                else if (presetName === 'NONE') chk.checked = false;
+                else if (presetName === 'EDIT_ONLY') chk.checked = (k === 'editRincian');
+                else if (presetName === 'BASIC_11') chk.checked = PRESET_DASAR_11_KEYS.has(k);
+            });
+            perbaruiCounterIzinFiturModal();
+        }
+
+        function simpanIzinFiturUserKeFirebase() {
+            if (!apakahAdminAktif() || !window.currentIzinFiturHwid) return;
+            let mapObj = {};
+            let onCount = 0;
+            document.querySelectorAll('#list-checkbox-izin-fitur input[type="checkbox"]').forEach(chk => {
+                let isOn = Boolean(chk.checked);
+                mapObj[chk.dataset.fkey] = isOn;
+                if (isOn) onCount++;
+            });
+
+            // Jika semua 22 aktif, simpan null agar ringan; jika dibatasi (misal 1/22 atau 11/22), simpan peta lengkapnya!
+            let valueToSave = (onCount === DAFTAR_FITUR_UBMI.length) ? null : mapObj;
+            database.ref('KalkulatorPati5/KontrolScript/' + window.currentIzinFiturHwid).update({
+                allowedFeatures: valueToSave,
+                updatedAt: Date.now()
+            }).then(() => {
+                showToast(`✅ Izin fitur ${window.currentIzinFiturNama} disimpan (${onCount}/${DAFTAR_FITUR_UBMI.length} aktif)!`);
+                tutupModalIzinFiturUser();
+                muatDaftarKontrolUserAdmin();
             });
         }
 
