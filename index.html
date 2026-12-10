@@ -63,8 +63,8 @@
         .kw-badge-baru { background: #f97316; color: #fff; }
         .kw-badge-lama { background: #16a34a; color: #fff; }
         .kw-badge-split { background: #2563eb; color: #fff; }
-        .kw-subtotal { background: #f8fafc; padding: 4px 8px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: #334155; }
-        .kw-meta { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-bottom: 1px solid #e2e8f0; background: #fff; font-size: 10.5px; font-weight: 700; color: #1e293b; }
+        .kw-table tr.kw-total-row td { background: #f8fafc; border-top: 1.5px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; font-weight: 800; color: #0f172a; padding: 5px; }
+        .kw-meta { display: flex; justify-content: flex-start; align-items: center; gap: 6px; padding: 5px 8px; border-bottom: 1px solid #e2e8f0; background: #fff; font-size: 10.5px; font-weight: 700; color: #1e293b; text-align: left; }
         .kw-terbilang { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; background: #f0fdf4; font-size: 10.5px; line-height: 1.3; color: #166534; }
         .kw-ttd { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; padding: 5px 4px 6px; background: #fff; font-size: 9.5px; color: #475569; }
         .kw-ttd-sign { height: 22px; }
@@ -303,7 +303,7 @@
         .dark-mode .kw-row-rumus { background: #2c2514; border-bottom-color: #4d3f1a; }
         .dark-mode .kw-table th { background: #27272a; color: #e2e8f0; border-color: #3f3f46; }
         .dark-mode .kw-table td { color: #e2e8f0; border-color: #333; }
-        .dark-mode .kw-subtotal { background: #27272a; color: #cbd5e1; border-color: #3f3f46; }
+        .dark-mode .kw-table tr.kw-total-row td { background: #27272a; color: #f8fafc; border-color: #3f3f46; }
         .dark-mode .kw-meta { background: #1e1e1e; color: #e2e8f0; border-color: #333; }
         .dark-mode .kw-terbilang { background: #132a1e; color: #86efac; border-color: #333; }
         .dark-mode .kw-ttd { background: #1e1e1e; color: #cbd5e1; }
@@ -534,7 +534,7 @@
             </div>
 
             <div style="background: white; padding: 8px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);" class="card">
-                <!-- TABEL KWITANSI HARIAN RINGKAS (PENGGANTI KOTAK RUMUS LAMA) -->
+                <!-- TABEL KWITANSI HARIAN RINGKAS & RAPI -->
                 <div class="kw-box" id="kwitansi_harian_box">
                     <!-- BARIS 1: HARI -->
                     <div class="kw-row-hari">
@@ -546,40 +546,40 @@
                         </div>
                     </div>
 
-                    <!-- BARIS 2: KASBON + (11% x DROP) + STORTING = TOTAL -->
+                    <!-- BARIS 2: TOTAL RUMUS (TANPA TEKS KETERANGAN) -->
                     <div class="kw-row-rumus">
-                        <div id="label_rumus_tambahan" style="font-weight: 700; font-size: 10px; color: #856404; margin-bottom: 2px;">Kasbon + (11% &times; Drop) + Storting = Total</div>
-                        <span style="font-size: 15px; font-weight: 800; color: #16a34a;" id="hasilRumusTambahan">0 + 0 + 0 = 0</span>
+                        <span style="font-size: 15px; font-weight: 800; color: #16a34a; letter-spacing: 0.2px;" id="hasilRumusTambahan">0 + 0 + 0 = 0</span>
                     </div>
 
-                    <!-- BARIS 3: DAFTAR NASABAH DROP HARI INI (NAMA, ALAMAT, PINJAMAN) -->
+                    <!-- BARIS 3: DAFTAR NASABAH DROP HARI INI + JUMLAH DROP DI AKHIR BARIS -->
                     <table class="kw-table">
                         <thead>
                             <tr>
-                                <th>Nama <span style="font-weight:400; font-size:9px; color:#64748b;">(Ketuk tag=Split)</span></th>
+                                <th>Nama</th>
                                 <th>Alamat</th>
                                 <th>Pinjaman</th>
                             </tr>
                         </thead>
                         <tbody id="kw_drop_tbody">
-                            <tr><td colspan="3" style="text-align:center; color:#64748b; padding:7px; font-size:10px;">Belum ada drop SUCCESS hari ini (otomatis dari UBMI)</td></tr>
+                            <tr><td colspan="3" style="text-align:center; color:#64748b; padding:7px; font-size:10px;">Belum ada drop hari ini (otomatis dari UBMI)</td></tr>
                         </tbody>
+                        <tfoot>
+                            <tr class="kw-total-row">
+                                <td colspan="2" style="text-align:left;">Jumlah Drop (<span id="kw_drop_count">0</span>)</td>
+                                <td id="kw_drop_total_rp" style="text-align:right; color:#1d4ed8;">0</td>
+                            </tr>
+                        </tfoot>
                     </table>
-                    <div class="kw-subtotal" id="kw_drop_subtotal">
-                        <span>Drop: 0</span>
-                        <span>Baru: <b style="color:#ea580c;">0</b> | Lunas: <b style="color:#16a34a;">0</b></span>
-                    </div>
 
-                    <!-- BARIS 4: TANGGAL (ANGKA) & KELOMPOK -->
-                    <div class="kw-meta">
-                        <span>Tgl: <b id="kw_tanggal_angka">10/12/2026</b></span>
-                        <span onclick="ubahKelompokKwitansi()" style="cursor:pointer; color:#1d4ed8;" title="Ketuk untuk ubah nomor kelompok" id="kw_kelompok_label">Kelompok 5 &#9998;</span>
+                    <!-- BARIS 4: TANGGAL (ANGKA) & KELOMPOK DIGABUNG DI SISI KIRI -->
+                    <div class="kw-meta" onclick="ubahKelompokKwitansi()" style="cursor:pointer;" title="Ketuk untuk ubah nomor kelompok">
+                        <span id="kw_tgl_kelompok_kiri">10/12/2026 &bull; Kelompok 5</span>
                     </div>
 
                     <!-- BARIS 5: TERBILANG TOTAL BARIS 2 -->
                     <div class="kw-terbilang">
                         <span style="font-weight:700; font-size:9.5px; text-transform:uppercase; color:#15803d;">Terbilang:</span>
-                        <div id="kw_terbilang" style="font-weight:700; font-style:italic; margin-top:1px;">Nol Rupiah</div>
+                        <div id="kw_terbilang" style="font-weight:700; font-style:italic; margin-top:1px;">"Nol Rupiah"</div>
                     </div>
 
                     <!-- BARIS 6: TANDA TANGAN -->
@@ -2996,6 +2996,10 @@
                 let hRumusTambahan = document.getElementById('hasilRumusTambahan');
                 if(hRumusTambahan) hRumusTambahan.innerHTML = `${formatAngka(kasbon)} + ${formatAngka(persenDropToko)} + ${formatAngka(storting)} = <span style="color:#16a34a;">${formatAngka(rumusBaruTotal)}</span>`;
                 if (typeof updateKwitansiHeaderDanTerbilang === 'function') updateKwitansiHeaderDanTerbilang(rumusBaruTotal);
+                let totRpKw = document.getElementById('kw_drop_total_rp');
+                if (totRpKw && (!window.tmLastKwitansiItems || window.tmLastKwitansiItems.length === 0)) {
+                    totRpKw.textContent = Math.round(drop * 1000).toLocaleString('id-ID');
+                }
 
                 let storan = (drop * cfgStoranPokok) + kasbon + storting - drop - transport;
                 let persenBonus = drop * cfgDropBonus; let tunai = storan - persenBonus;
@@ -5034,16 +5038,12 @@
             let elHari = document.getElementById('kw_hari_label');
             if (elHari) elHari.textContent = namaHariArr[now.getDay()];
 
-            let elTgl = document.getElementById('kw_tanggal_angka');
-            if (elTgl) {
-                let dd = String(now.getDate()).padStart(2, '0');
-                let mm = String(now.getMonth() + 1).padStart(2, '0');
-                elTgl.textContent = `${dd}/${mm}/${now.getFullYear()}`;
-            }
-
+            let dd = String(now.getDate()).padStart(2, '0');
+            let mm = String(now.getMonth() + 1).padStart(2, '0');
+            let tglAngka = `${dd}/${mm}/${now.getFullYear()}`;
             let klpSaved = localStorage.getItem((USER_ID || 'adminpati5') + '_Cfg_KelompokKwitansi') || 'Kelompok 5';
-            let elKlp = document.getElementById('kw_kelompok_label');
-            if (elKlp) elKlp.innerHTML = `${klpSaved} &#9998;`;
+            let elTglKlp = document.getElementById('kw_tgl_kelompok_kiri');
+            if (elTglKlp) elTglKlp.innerHTML = `${tglAngka} / <span style="color:#1d4ed8;">${klpSaved}</span>`;
 
             let rawNamaPtg = localStorage.getItem((USER_ID || 'adminpati5') + '_Cfg_NamaPetugas') || 'Sigit Ariwibowo';
             let namaBersih = rawNamaPtg.replace(/\s*\([^)]*\)\s*/g, '').trim() || 'Sigit Ariwibowo';
@@ -5058,28 +5058,23 @@
 
         function renderKwitansiHarian() {
             let tbody = document.getElementById('kw_drop_tbody');
-            let subEl = document.getElementById('kw_drop_subtotal');
+            let cntEl = document.getElementById('kw_drop_count');
+            let totRpEl = document.getElementById('kw_drop_total_rp');
             if (!tbody) return;
 
             let info = hitungDropDariDaftarKwitansi();
             window.tmLastKwitansiItems = info.items;
 
             if (info.items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#64748b; padding:7px; font-size:10px;">Belum ada drop SUCCESS hari ini (otomatis dari UBMI)</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#64748b; padding:7px; font-size:10px;">Belum ada drop hari ini (otomatis dari UBMI)</td></tr>';
             } else {
                 let rowsHtml = '';
                 info.items.forEach((it, idx) => {
-                    let isSplit = (it.tipe === 'LAMA' && it.drop_baru_rib > 0 && it.drop_lunas_rib > 0);
-                    let badgeCls = it.tipe === 'BARU' ? 'kw-badge-baru' : (isSplit ? 'kw-badge-split' : 'kw-badge-lama');
-                    let badgeTxt = it.tipe === 'BARU' ? 'BARU' : (isSplit ? `L:${it.drop_lunas_rib}+B:${it.drop_baru_rib}` : 'LAMA');
                     let delHtml = it.isManual ? ` <span onclick="hapusDropManualKwitansi('${it.key.replace(/'/g, '')}')" style="color:#ef4444; cursor:pointer; font-weight:bold;" title="Hapus baris manual">&times;</span>` : '';
                     let pinjFullStr = (it.drop_rib * 1000).toLocaleString('id-ID');
                     rowsHtml += `
                         <tr>
-                            <td>
-                                <span style="font-weight:700;">${idx + 1}. ${titleCaseKw(it.nama)}</span>
-                                <span class="kw-badge ${badgeCls}" onclick="bukaModalSplitDrop(${idx})" title="Ketuk untuk ubah BARU/LAMA atau split naik plafon">${badgeTxt}</span>${delHtml}
-                            </td>
+                            <td style="font-weight:700;">${idx + 1}. ${titleCaseKw(it.nama)}${delHtml}</td>
                             <td style="font-size:9.5px; color:#64748b;">${titleCaseKw(it.alamat)}</td>
                             <td>${pinjFullStr}</td>
                         </tr>
@@ -5088,12 +5083,9 @@
                 tbody.innerHTML = rowsHtml;
             }
 
-            if (subEl) {
-                let dropDisp = info.hasItems ? info.totalDrop : getNum('st_drop');
-                let baruDisp = info.hasItems ? info.totalBaru : getNum('st_drop_baru');
-                let lunasDisp = info.hasItems ? info.totalLunas : getNum('st_drop_pelunasan');
-                subEl.innerHTML = `<span>Drop (${info.items.length}): <b>${formatAngka(dropDisp)}</b></span><span>Baru: <b style="color:#ea580c;">${formatAngka(baruDisp)}</b> | Lunas: <b style="color:#16a34a;">${formatAngka(lunasDisp)}</b></span>`;
-            }
+            let dropDispRib = info.hasItems ? info.totalDrop : getNum('st_drop');
+            if (cntEl) cntEl.textContent = String(info.items.length);
+            if (totRpEl) totRpEl.textContent = Math.round(dropDispRib * 1000).toLocaleString('id-ID');
 
             let cfgDropToko = (parseFloat(localStorage.getItem(USER_ID + '_Cfg_PctDropToko')) || 11) / 100;
             let rumusTot = getNum('st_kasbon') + (getNum('st_drop') * cfgDropToko) + getNum('st_storting');
@@ -5228,15 +5220,15 @@
         function salinTeksKwitansiHarian() {
             let hari = document.getElementById('kw_hari_label')?.textContent || '';
             let rumus = document.getElementById('hasilRumusTambahan')?.textContent || '';
-            let tgl = document.getElementById('kw_tanggal_angka')?.textContent || '';
-            let klp = (localStorage.getItem((USER_ID || 'adminpati5') + '_Cfg_KelompokKwitansi') || 'Kelompok 5');
+            let tglKlp = document.getElementById('kw_tgl_kelompok_kiri')?.textContent || '';
+            let totDrop = document.getElementById('kw_drop_total_rp')?.textContent || '0';
             let terb = document.getElementById('kw_terbilang')?.textContent || '';
             let ttd = document.getElementById('kw_ttd_nama')?.textContent || '';
             let items = window.tmLastKwitansiItems || [];
             let listTxt = items.length > 0
                 ? items.map((it, i) => `${i+1}. ${titleCaseKw(it.nama)} | ${titleCaseKw(it.alamat)} | ${(it.drop_rib*1000).toLocaleString('id-ID')}`).join('\n')
                 : '-';
-            let full = `${hari}\n${rumus}\n---\n${listTxt}\n---\n${tgl} | ${klp}\nTerbilang: ${terb}\nPenerima: ${ttd}`;
+            let full = `${hari}\n${rumus}\n---\n${listTxt}\nJumlah Drop: ${totDrop}\n---\n${tglKlp}\nTerbilang: ${terb}\nPenerima: ${ttd}`;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(full).then(() => showToast("\uD83D\uDCCB Teks Kwitansi Harian disalin!"));
             }
