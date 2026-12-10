@@ -105,8 +105,13 @@
         .sync-bridge-btn { flex: 1; padding: 8px 10px; border: none; border-radius: 8px; font-weight: 700; font-size: 11.5px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.12); white-space: nowrap; transition: transform 0.12s ease; }
         .sync-bridge-btn:active { transform: scale(0.97); }
 
-        /* TAB SCRIPT MANAGER (GIST UPDATER) & PANEL KEAMANAN */
-        .gist-file-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+        /* TAB SCRIPT MANAGER (GIST + SELF-UPDATE KALKULATOR) & PANEL KEAMANAN */
+        .gist-file-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+        .gist-file-btn.self-target.selected {
+            background: linear-gradient(135deg, #059669, #0f766e);
+            border-color: #047857;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+        }
         .gist-file-btn {
             padding: 8px 5px;
             border-radius: 8px;
@@ -1070,7 +1075,7 @@
                 Kelola akses perangkat teman. Matikan saklar <b>Aditya</b> atau <b>UBMI</b> untuk menonaktifkan script tanpa mengunci aplikasi, atau tekan <b>🗑️</b> untuk menghapus HWID secara permanen.
             </span>
 
-            <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
                 <button type="button" onclick="tambahAtauEditUserHwidAdmin('', '')" style="flex:1.4; padding:9px; background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:none; border-radius:6px; font-size:11.5px; font-weight:bold; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.12);">
                     ➕ Daftarkan HWID Baru
                 </button>
@@ -1078,8 +1083,11 @@
                     🗑️ Lihat Terhapus
                 </button>
             </div>
+            <button type="button" onclick="terapkanDefaultTanpaAdminSemuaMember()" style="width:100%; margin-bottom:10px; padding:8px; background:linear-gradient(135deg,#1d4ed8,#4f46e5); color:#fff; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; box-shadow:0 2px 4px rgba(29,78,216,0.2);">
+                🛡️ Terapkan Default Member (Non-Admin ON, Khusus Admin OFF) ke Semua Member
+            </button>
 
-            <div id="list-admin-kontrol-user" style="display:flex; flex-direction:column; gap:8px; max-height:62vh; overflow-y:auto; padding-right:2px;"></div>
+            <div id="list-admin-kontrol-user" style="display:flex; flex-direction:column; gap:8px; max-height:60vh; overflow-y:auto; padding-right:2px;"></div>
         </div>
 
         <!-- Modal Atur Izin Per-Fitur UBMI & Aditya untuk Perangkat Teman -->
@@ -1094,13 +1102,13 @@
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; flex-shrink:0;">
-                    <button type="button" id="btn-tab-izin-ubmi" onclick="pindahAppIzinFitur('UBMI')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#2563eb; color:#fff;">🏢 Fitur UBMI (22)</button>
-                    <button type="button" id="btn-tab-izin-aditya" onclick="pindahAppIzinFitur('ADITYA')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#e2e8f0; color:#334155;">🌐 Fitur Aditya (21)</button>
+                    <button type="button" id="btn-tab-izin-ubmi" onclick="pindahAppIzinFitur('UBMI')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#2563eb; color:#fff;">🏢 Fitur UBMI (27)</button>
+                    <button type="button" id="btn-tab-izin-aditya" onclick="pindahAppIzinFitur('ADITYA')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#e2e8f0; color:#334155;">🌐 Fitur Aditya (23)</button>
                 </div>
 
                 <div id="preset-izin-fitur-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:5px; flex-shrink:0;"></div>
 
-                <div id="counter-izin-fitur-user" style="text-align:center; font-size:11px; font-weight:800; color:#1e3a8a; background:#f1f5f9; padding:5px; border-radius:6px; flex-shrink:0;">Terpilih: 22 / 22 fitur</div>
+                <div id="counter-izin-fitur-user" style="text-align:center; font-size:11px; font-weight:800; color:#1e3a8a; background:#f1f5f9; padding:5px; border-radius:6px; flex-shrink:0;">Terpilih: 23 / 27 fitur</div>
 
                 <div id="list-checkbox-izin-fitur" style="flex:1 1 auto; overflow-y:auto; max-height:43vh; display:flex; flex-direction:column; gap:4px; padding-right:2px;"></div>
 
@@ -1112,21 +1120,21 @@
         </div>
     </div>
 
-    <!-- ================= TAB KHUSUS ADMIN: UPDATE SCRIPT GIST (OBFUSCATE) ================= -->
+    <!-- ================= TAB KHUSUS ADMIN: UPDATE SCRIPT GIST & SELF-UPDATE KALKULATOR ================= -->
     <div id="menu-script" class="tab-content">
         <div class="card">
             <h3>
-                <span>🚀 Update Script Teman (GitHub Gist)</span>
-                <button type="button" onclick="cekStatusGistAdmin(true)" style="background:#6d28d9; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">🔄 Cek Gist</button>
+                <span>🚀 Update Script & Kalkulator Pati 5</span>
+                <button type="button" onclick="cekStatusGistAdmin(true)" style="background:#6d28d9; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">🔄 Cek Status</button>
             </h3>
             <span class="hint" style="margin-bottom:8px;">
-                Tempel script hasil <b>obfuscate</b> atau pilih file <code>.js</code> langsung dari HP untuk memperbarui <b>Gist Remote</b> teman dalam 1 klik tanpa buka Chrome/GitHub!
+                Perbarui <b>Script Gist</b> (hasil obfuscate) sekaligus <b>Kalkulator Pati 5 sendiri</b> (<code>index.html</code> GitHub Pages) langsung dari sini — otomatis update & muat ulang sendiri!
             </span>
 
             <!-- KONEKSI GITHUB TOKEN (DISIMPAN LOKAL DI HP ADMIN SAJA) -->
             <div class="gist-box-subtle" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:9px; margin-bottom:10px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <b style="font-size:11.5px; color:#4c1d95;">🔑 Token GitHub (Izin Gist)</b>
+                    <b style="font-size:11.5px; color:#4c1d95;">🔑 Token GitHub (Izin Gist + Repo)</b>
                     <span id="gist_token_badge" style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:10px; background:#fee2e2; color:#dc2626;">Belum Diatur</span>
                 </div>
                 <div style="display:flex; gap:5px; align-items:center;">
@@ -1134,20 +1142,21 @@
                     <button type="button" onclick="simpanTokenGistLokal()" style="padding:7px 10px; background:#059669; color:#fff; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; white-space:nowrap;">💾 Simpan</button>
                     <button type="button" onclick="hapusTokenGistLokal()" title="Hapus Token dari HP" style="padding:7px 8px; background:#ef4444; color:#fff; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">🗑️</button>
                 </div>
-                <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; font-size:10px; color:#64748b;">
-                    <span>Target Gist: <code style="color:#4c1d95; font-weight:bold;">ac1b0fd0...bb70c</code></span>
+                <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; font-size:10px; color:#64748b; flex-wrap:wrap; gap:4px;">
+                    <span>Gist: <code style="color:#4c1d95; font-weight:bold;">ac1b0fd0...bb70c</code> • Web: <code id="lbl_self_repo_short" style="color:#0f766e; font-weight:bold;">Kalkulator-rekap/index.html</code></span>
                     <span onclick="togglePanduanTokenGist()" style="color:#2563eb; font-weight:bold; cursor:pointer; text-decoration:underline;">📖 Cara Buat Token?</span>
                 </div>
                 <div id="panduan-token-gist" style="display:none; margin-top:7px; padding:7px 8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; font-size:10.5px; color:#1e3a8a; line-height:1.45;">
                     <b>Cara Buat Token GitHub (Cukup 1x Saja):</b><br>
                     1. Buka <b>github.com/settings/tokens</b> → <i>Tokens (classic)</i> → <b>Generate new token (classic)</b>.<br>
-                    2. Beri nama bebas (misal <i>Update Script Pati5</i>), pilih Expiration <b>No expiration</b>, lalu centang <b>HANYA kotak <code>gist</code></b>.<br>
-                    3. Klik <b>Generate token</b>, salin kode <code>ghp_...</code> lalu tempel di kotak atas & klik <b>Simpan</b>. Token aman tersimpan hanya di HP ini!
+                    2. Beri nama bebas (misal <i>Update Pati5 Full</i>), pilih Expiration <b>No expiration</b>.<br>
+                    3. Centang 2 kotak ini: <b><code>gist</code></b> (untuk update script teman) DAN <b><code>repo</code></b> (untuk auto-update Kalkulator Pati 5 sendiri).<br>
+                    4. Klik <b>Generate token</b>, salin kode <code>ghp_...</code>, tempel di atas & klik <b>Simpan</b>. Aman tersimpan hanya di HP ini!
                 </div>
             </div>
 
-            <!-- PILIH FILE TARGET DI GIST -->
-            <div style="font-size:11px; font-weight:800; color:#334155; margin-bottom:5px;">📂 Pilih File Target yang Akan Diganti:</div>
+            <!-- PILIH FILE TARGET (2x2 GRID: 3 GIST + 1 SELF-UPDATE KALKULATOR) -->
+            <div style="font-size:11px; font-weight:800; color:#334155; margin-bottom:5px;">📂 Pilih Target yang Akan Diperbarui:</div>
             <div class="gist-file-grid">
                 <button type="button" id="btn-gist-file-usber" class="gist-file-btn selected" onclick="pilihTargetFileGist('usber_remote.js')">
                     <span>🏢 usber_remote.js</span>
@@ -1161,14 +1170,34 @@
                     <span>🔑 license.json</span>
                     <span id="meta-gist-license" class="gist-file-meta">Belum dicek</span>
                 </button>
+                <button type="button" id="btn-gist-file-kalkulator" class="gist-file-btn self-target" onclick="pilihTargetFileGist('kalkulator_index.html')">
+                    <span>📱 Kalkulator Pati 5</span>
+                    <span id="meta-gist-kalkulator" class="gist-file-meta">index.html (Auto)</span>
+                </button>
+            </div>
+
+            <!-- SETELAN REPO SELF-UPDATE (MUNCUL SAAT PILIH KALKULATOR PATI 5) -->
+            <div id="box-self-update-config" class="gist-box-subtle" style="display:none; background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:8px; margin-bottom:8px; font-size:10.5px; color:#166534;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                    <b>⚙️ Target GitHub Pages (Update Diri Sendiri)</b>
+                    <span onclick="toggleEditRepoSelfUpdate()" style="color:#0284c7; font-weight:bold; cursor:pointer; text-decoration:underline;">✏️ Ubah Repo</span>
+                </div>
+                <div id="info-self-repo-summary" style="font-family:monospace; font-size:10px;">faisalbolenk/Kalkulator-rekap → index.html (branch: main)</div>
+                <div id="form-edit-self-repo" style="display:none; margin-top:6px; grid-template-columns:1fr 1fr; gap:5px;">
+                    <input type="text" id="cfg_self_owner" placeholder="Owner (faisalbolenk)" style="font-size:10.5px; padding:5px; text-align:left;">
+                    <input type="text" id="cfg_self_repo" placeholder="Repo (Kalkulator-rekap)" style="font-size:10.5px; padding:5px; text-align:left;">
+                    <input type="text" id="cfg_self_path" placeholder="File (index.html)" style="font-size:10.5px; padding:5px; text-align:left;">
+                    <input type="text" id="cfg_self_branch" placeholder="Branch (main)" style="font-size:10.5px; padding:5px; text-align:left;">
+                    <button type="button" onclick="simpanConfigRepoSelfUpdate()" style="grid-column:1 / -1; padding:6px; background:#059669; color:#fff; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">💾 Simpan Target Repo</button>
+                </div>
             </div>
 
             <!-- TOMBOL AKSI CEPAT INPUT FILE / PASTE / TARIK / SINKRON -->
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:7px;">
-                <input type="file" id="gist_file_picker" accept=".js,.json,.txt" style="display:none;" onchange="muatFileLokalKeGistEditor(event)">
-                <button type="button" onclick="document.getElementById('gist_file_picker').click()" style="padding:8px 6px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; border-radius:7px; font-size:11px; font-weight:bold; cursor:pointer;">📂 Pilih File .js/.json</button>
+                <input type="file" id="gist_file_picker" accept=".js,.json,.html,.htm,.txt" style="display:none;" onchange="muatFileLokalKeGistEditor(event)">
+                <button type="button" onclick="document.getElementById('gist_file_picker').click()" style="padding:8px 6px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; border-radius:7px; font-size:11px; font-weight:bold; cursor:pointer;">📂 Pilih File .js/.html/.json</button>
                 <button type="button" onclick="tempelClipboardKeGistEditor()" style="padding:8px 6px; background:#0f766e; color:#fff; border:none; border-radius:7px; font-size:11px; font-weight:bold; cursor:pointer;">📋 Tempel Clipboard</button>
-                <button type="button" onclick="tarikIsiFileDariGist()" style="padding:7px 6px; background:#475569; color:#fff; border:none; border-radius:7px; font-size:10.5px; font-weight:bold; cursor:pointer;">📥 Tarik Isi Gist</button>
+                <button type="button" onclick="tarikIsiFileDariGist()" style="padding:7px 6px; background:#475569; color:#fff; border:none; border-radius:7px; font-size:10.5px; font-weight:bold; cursor:pointer;">📥 Tarik Isi Server</button>
                 <button type="button" onclick="sinkronLicenseJsonDariOperator()" style="padding:7px 6px; background:#d97706; color:#fff; border:none; border-radius:7px; font-size:10.5px; font-weight:bold; cursor:pointer;">🔄 Isi license.json Otomatis</button>
             </div>
 
@@ -1177,13 +1206,13 @@
                 <span id="gist_editor_status_txt">Target: <b>usber_remote.js</b> • 0 KB</span>
                 <span onclick="bersihkanEditorGist()" style="color:#dc2626; font-weight:bold; cursor:pointer;">🗑️ Bersihkan</span>
             </div>
-            <textarea id="gist_script_editor" rows="8" oninput="onInputEditorGist()" placeholder="Tempel script hasil obfuscate di sini, ATAU klik tombol '📂 Pilih File .js/.json' di atas agar HP tidak lag untuk file besar (800 KB+)..." style="width:100%; border:1px solid #cbd5e1; border-top:none; border-radius:0 0 6px 6px; padding:8px; font-family:monospace; font-size:10.5px; text-align:left; resize:vertical; box-sizing:border-box;"></textarea>
+            <textarea id="gist_script_editor" rows="8" oninput="onInputEditorGist()" placeholder="Tempel script hasil obfuscate atau file HTML Kalkulator Pati 5 di sini, ATAU klik '📂 Pilih File .js/.html/.json' agar HP anti-lag..." style="width:100%; border:1px solid #cbd5e1; border-top:none; border-radius:0 0 6px 6px; padding:8px; font-family:monospace; font-size:10.5px; text-align:left; resize:vertical; box-sizing:border-box;"></textarea>
 
             <button type="button" id="btn-push-gist-now" onclick="pushScriptKeGithubGist()" style="width:100%; margin-top:9px; padding:12px; background:linear-gradient(135deg,#6d28d9,#4f46e5); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(109,40,217,0.35);">
                 🚀 UPDATE SCRIPT KE GITHUB GIST SEKARANG
             </button>
 
-            <div id="gist_push_result" style="display:none; margin-top:8px; padding:8px 10px; border-radius:7px; font-size:11px; font-weight:bold; line-height:1.4;"></div>
+            <div id="gist_push_result" style="display:none; margin-top:8px; padding:8px 10px; border-radius:7px; font-size:11px; font-weight:bold; line-height:1.45;"></div>
         </div>
     </div>
 
@@ -3695,6 +3724,54 @@
         window.saldoBaseTotalS = {};
         window.saldoGroupMeta = [];
         window.saldoTotalGroups = 0;
+        window.saldoHasRealMlGroup = false;
+        window.saldoMlRowLabel = 'ML';
+
+        function hitungBulanSebelumnyaSaldo(monthLabel) {
+            if (!monthLabel) return '';
+            let raw = String(monthLabel).trim().toUpperCase();
+            const engMonths = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+            const idMonths = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+            const shortMap = {
+                'JAN': 0, 'FEB': 1, 'MAR': 2, 'APR': 3, 'MAY': 4, 'MEI': 4, 'JUN': 5,
+                'JUL': 6, 'AUG': 7, 'AGU': 7, 'AGS': 7, 'SEP': 8, 'SEPT': 8, 'OCT': 9, 'OKT': 9, 'NOV': 10, 'DEC': 11, 'DES': 11
+            };
+
+            let yearMatch = raw.match(/\b(20\d{2})\b/);
+            let yearNum = yearMatch ? parseInt(yearMatch[1], 10) : null;
+
+            let idx = -1;
+            let useIndo = false;
+            for (let i = 0; i < 12; i++) {
+                if (raw.includes(idMonths[i])) {
+                    idx = i;
+                    useIndo = (idMonths[i] !== engMonths[i]);
+                    break;
+                }
+                if (raw.includes(engMonths[i])) {
+                    idx = i;
+                    useIndo = false;
+                    break;
+                }
+            }
+            if (idx === -1) {
+                let tok = raw.replace(/[^A-Z]/g, ' ').trim().split(/\s+/)[0] || '';
+                if (shortMap[tok] !== undefined) {
+                    idx = shortMap[tok];
+                    useIndo = ['MEI', 'AGU', 'AGS', 'OKT', 'DES'].includes(tok);
+                }
+            }
+            if (idx === -1) return '';
+
+            let prevIdx = idx - 1;
+            let prevYear = yearNum;
+            if (prevIdx < 0) {
+                prevIdx = 11;
+                if (prevYear !== null) prevYear -= 1;
+            }
+            let prevName = useIndo ? idMonths[prevIdx] : engMonths[prevIdx];
+            return prevYear !== null ? `${prevName} ${prevYear}` : prevName;
+        }
 
         function sorotBarisSaldo(trElemen) {
             let tbody = trElemen.parentElement;
@@ -3752,16 +3829,54 @@
             window.saldoBaseTotalS = {};
             window.saldoGroupMeta = [];
             window.saldoTotalGroups = 0;
+            window.saldoHasRealMlGroup = false;
+            window.saldoMlRowLabel = 'ML';
+
+            let validGroups = (groupsArray || [])
+                .filter(g => g && Array.isArray(g.items))
+                .map(g => {
+                    let mName = String(g.month || 'GRUP').replace(/(\D+)(\d+)/, "$1 $2").trim().toUpperCase();
+                    let gType = String(g.type || '').trim().toUpperCase();
+                    if (mName === 'ML' || mName.startsWith('ML ') || gType === 'ML') gType = 'ML';
+                    return { month: mName, type: gType, items: g.items };
+                });
+
+            // Pastikan jika ada grup ML, selalu diletakkan paling atas (indeks 0) di atas MB
+            let mlIdxFound = validGroups.findIndex(g => g.type === 'ML');
+            if (mlIdxFound > 0) {
+                let [mlGrp] = validGroups.splice(mlIdxFound, 1);
+                validGroups.unshift(mlGrp);
+                mlIdxFound = 0;
+            }
+            window.saldoHasRealMlGroup = (mlIdxFound === 0);
+
+            // Cari grup MB (atau grup bulan pertama non-ML) untuk menentukan nama bulan ML (1 bulan sebelum MB)
+            let mbGroupRef = validGroups.find(g => g.type === 'MB') || validGroups.find(g => g.type !== 'ML');
+            let inferredMlMonth = mbGroupRef ? hitungBulanSebelumnyaSaldo(mbGroupRef.month) : '';
+            window.saldoMlRowLabel = inferredMlMonth || 'ML';
 
             let htmlOutput = "";
             let rowsRekapTotal = "";
             let monthIndex = 0;
 
-            groupsArray.forEach((grp) => {
-                if (!grp || !Array.isArray(grp.items)) return;
-                let monthName = String(grp.month || 'GRUP').replace(/(\D+)(\d+)/, "$1 $2").toUpperCase();
-                let groupType = String(grp.type || '').toUpperCase();
-                if (monthName === 'ML') groupType = 'ML';
+            // Jika TIDAK ADA ML di data, wajib sisipkan baris ML PALING ATAS di atas MB pada tabel Rincian & Total Keseluruhan!
+            if (validGroups.length > 0 && !window.saldoHasRealMlGroup) {
+                let badgeMlHtml = `<span style="font-size:9.5px; background:rgba(241,196,15,0.28); color:#fde047; padding:2px 6px; border-radius:4px; margin-left:4px;">ML</span>`;
+                rowsRekapTotal += `
+                <tr style="background: rgba(40, 167, 69, 0.18);">
+                    <td>📅 ${window.saldoMlRowLabel} ${badgeMlHtml}</td>
+                    <td><input type="text" id="rekap_ml_a" class="input-ml-edit" inputmode="numeric" value="0" oninput="formatRibuan(this); recalculateAllSaldo('ml_input')"></td>
+                    <td><input type="text" id="rekap_ml_s" class="input-ml-edit" inputmode="numeric" value="0" oninput="formatRibuan(this); recalculateAllSaldo('ml_input')"></td>
+                </tr>`;
+            }
+
+            validGroups.forEach((grp) => {
+                let monthName = grp.month;
+                let groupType = grp.type;
+                let displayMonthRekap = monthName;
+                if (groupType === 'ML' && monthName === 'ML' && inferredMlMonth) {
+                    displayMonthRekap = inferredMlMonth;
+                }
 
                 let counter = 1;
                 let totalA = 0;
@@ -3792,21 +3907,22 @@
 
                 window.saldoBaseTotalA[monthIndex] = totalA;
                 window.saldoBaseTotalS[monthIndex] = totalS;
-                window.saldoGroupMeta[monthIndex] = { month: monthName, type: groupType };
+                window.saldoGroupMeta[monthIndex] = { month: displayMonthRekap, type: groupType };
 
                 let badgeTypeHtml = groupType ? `<span style="font-size:9.5px; background:rgba(255,255,255,0.2); padding:2px 6px; border-radius:4px; margin-left:4px;">${groupType}</span>` : '';
 
-                if (monthIndex === 0 || groupType === 'ML') {
+                if (window.saldoHasRealMlGroup && monthIndex === 0) {
+                    window.saldoMlRowLabel = displayMonthRekap;
                     rowsRekapTotal += `
-                    <tr style="background: rgba(40, 167, 69, 0.15);">
-                        <td>📅 ${monthName} ${badgeTypeHtml}</td>
+                    <tr style="background: rgba(40, 167, 69, 0.18);">
+                        <td>📅 ${displayMonthRekap} ${badgeTypeHtml}</td>
                         <td><input type="text" id="rekap_ml_a" class="input-ml-edit" inputmode="numeric" value="${formatAngka(totalA)}" oninput="formatRibuan(this); recalculateAllSaldo('ml_input')"></td>
                         <td><input type="text" id="rekap_ml_s" class="input-ml-edit" inputmode="numeric" value="${formatAngka(totalS)}" oninput="formatRibuan(this); recalculateAllSaldo('ml_input')"></td>
                     </tr>`;
                 } else {
                     rowsRekapTotal += `
                     <tr>
-                        <td>📅 ${monthName} ${badgeTypeHtml}</td>
+                        <td>📅 ${displayMonthRekap} ${badgeTypeHtml}</td>
                         <td id="sum_rekap_a_${monthIndex}">${formatAngka(totalA)}</td>
                         <td id="sum_rekap_s_${monthIndex}">${formatAngka(totalS)}</td>
                     </tr>`;
@@ -3814,7 +3930,7 @@
 
                 htmlOutput += `
                 <div class="month-block">
-                    <h3 class="month-title"><span>📅 Grup: ${monthName}</span>${badgeTypeHtml}</h3>
+                    <h3 class="month-title"><span>📅 Grup: ${displayMonthRekap}</span>${badgeTypeHtml}</h3>
                     <div class="table-responsive" style="overflow-x: auto;">
                         <table class="tabel-saldo">
                             <thead>
@@ -3877,13 +3993,19 @@
         function salinRingkasanSaldoKeWA() {
             if (!window.saldoTotalGroups || window.saldoTotalGroups === 0) return;
             let lines = [`*RINGKASAN SALDO & ANGSURAN (${getTodayString()})*`, ''];
+            if (!window.saldoHasRealMlGroup) {
+                let mlA = formatAngka(getNum('rekap_ml_a'));
+                let mlS = formatAngka(getNum('rekap_ml_s'));
+                lines.push(`• ${window.saldoMlRowLabel || 'ML'} (ML): A = ${mlA} | S = ${mlS}`);
+            }
             for (let i = 0; i < window.saldoTotalGroups; i++) {
                 let meta = window.saldoGroupMeta[i] || {};
                 let elA = document.getElementById(`finalSaldoA_${i}`);
                 let elS = document.getElementById(`finalSaldoS_${i}`);
                 let tA = elA ? elA.innerText : '0';
                 let tS = elS ? elS.innerText : '0';
-                lines.push(`• ${meta.month || 'Grup ' + (i+1)}: A = ${tA} | S = ${tS}`);
+                let suffixType = meta.type ? ` (${meta.type})` : '';
+                lines.push(`• ${meta.month || 'Grup ' + (i+1)}${suffixType}: A = ${tA} | S = ${tS}`);
             }
             let totA = document.getElementById('masterSaldoA')?.innerText || '0';
             let totS = document.getElementById('masterSaldoS')?.innerText || '0';
@@ -4039,6 +4161,14 @@
             let masterA = 0;
             let masterS = 0;
 
+            // Jika ML adalah baris tambahan otomatis di atas MB (tidak ada grup ML asli), ikutkan nilainya ke total keseluruhan!
+            if (!window.saldoHasRealMlGroup) {
+                let mlInpA = document.getElementById('rekap_ml_a');
+                let mlInpS = document.getElementById('rekap_ml_s');
+                if (mlInpA) masterA += getNum('rekap_ml_a');
+                if (mlInpS) masterS += getNum('rekap_ml_s');
+            }
+
             for (let i = 0; i < window.saldoTotalGroups; i++) {
                 let baseA = window.saldoBaseTotalA[i] || 0;
                 let baseS = window.saldoBaseTotalS[i] || 0;
@@ -4062,7 +4192,7 @@
                 let groupElA = document.getElementById(`finalSaldoA_${i}`);
                 let groupElS = document.getElementById(`finalSaldoS_${i}`);
 
-                if (i === 0) {
+                if (window.saldoHasRealMlGroup && i === 0) {
                     let mlInpA = document.getElementById('rekap_ml_a');
                     let mlInpS = document.getElementById('rekap_ml_s');
                     
@@ -4455,7 +4585,7 @@
             if (rawNama === null) return;
             let cleanNama = rawNama.trim() || cleanHwid;
 
-            database.ref('KalkulatorPati5/KontrolScript/' + cleanHwid).update({
+            let initPayload = {
                 hwid: cleanHwid,
                 nama: cleanNama,
                 active: true,
@@ -4464,7 +4594,12 @@
                 allowAditya: true,
                 allowUsber: true,
                 updatedAt: Date.now()
-            }).then(() => {
+            };
+            if (cleanHwid !== "PATI-5B6A6700BF5D0D96") {
+                initPayload.allowedFeatures = getDefaultFeatureMapMember('UBMI');
+                initPayload.allowedFeaturesAditya = getDefaultFeatureMapMember('ADITYA');
+            }
+            database.ref('KalkulatorPati5/KontrolScript/' + cleanHwid).update(initPayload).then(() => {
                 showToast(`✅ ${cleanNama} (${cleanHwid}) berhasil diaktifkan!`);
                 muatDaftarKontrolUserAdmin();
             });
@@ -4643,11 +4778,11 @@
                                     </div>
                                     ${!isAdminRow ? `
                                     <div style="display:flex; gap:5px; width:100%;">
-                                        <button type="button" onclick="bukaModalIzinFiturUser('${u.hwid}', '${u.nama.replace(/'/g, "\\'")}', 'ADITYA')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.allowedFeaturesAditya ? '#7c3aed' : '#0f766e'}; cursor:pointer;" title="Pilih fitur Aditya yang diizinkan">
-                                            🎛️ Ftr Aditya (${hitungJumlahFiturAktifUser(u.allowedFeaturesAditya, 'ADITYA')}/${DAFTAR_FITUR_ADITYA.length})
+                                        <button type="button" onclick="bukaModalIzinFiturUser('${u.hwid}', '${u.nama.replace(/'/g, "\\'")}', 'ADITYA')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${adaFiturAdminAktifUntukUser(u.allowedFeaturesAditya, 'ADITYA') ? '#b45309' : (apakahBukanDefaultMember(u.allowedFeaturesAditya, 'ADITYA') ? '#7c3aed' : '#0f766e')}; cursor:pointer;" title="Pilih fitur Aditya yang diizinkan">
+                                            🎛️ Ftr Aditya (${hitungJumlahFiturAktifUser(u.allowedFeaturesAditya, 'ADITYA')}/${DAFTAR_FITUR_ADITYA.length}${adaFiturAdminAktifUntukUser(u.allowedFeaturesAditya, 'ADITYA') ? ' 👑' : ''})
                                         </button>
-                                        <button type="button" onclick="bukaModalIzinFiturUser('${u.hwid}', '${u.nama.replace(/'/g, "\\'")}', 'UBMI')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${u.allowedFeatures ? '#7c3aed' : '#1d4ed8'}; cursor:pointer;" title="Pilih fitur UBMI yang diizinkan">
-                                            🎛️ Ftr UBMI (${hitungJumlahFiturAktifUser(u.allowedFeatures, 'UBMI')}/${DAFTAR_FITUR_UBMI.length})
+                                        <button type="button" onclick="bukaModalIzinFiturUser('${u.hwid}', '${u.nama.replace(/'/g, "\\'")}', 'UBMI')" style="flex:1; padding:6px 4px; border:none; border-radius:6px; font-size:10px; font-weight:bold; color:#fff; background:${adaFiturAdminAktifUntukUser(u.allowedFeatures, 'UBMI') ? '#b45309' : (apakahBukanDefaultMember(u.allowedFeatures, 'UBMI') ? '#7c3aed' : '#1d4ed8')}; cursor:pointer;" title="Pilih fitur UBMI yang diizinkan">
+                                            🎛️ Ftr UBMI (${hitungJumlahFiturAktifUser(u.allowedFeatures, 'UBMI')}/${DAFTAR_FITUR_UBMI.length}${adaFiturAdminAktifUntukUser(u.allowedFeatures, 'UBMI') ? ' 👑' : ''})
                                         </button>
                                     </div>` : ''}
                                 </div>
@@ -4659,6 +4794,7 @@
             });
         }
 
+        // SEMUA FITUR UBMI (23 Standar Member Default ON + 4 Khusus Admin Default OFF untuk Member)
         const DAFTAR_FITUR_UBMI = [
             { key: 'editRincian', label: '✏️ Simulasi Rincian & Edit Tgl/Sisa' },
             { key: 'shortcut', label: '⚡ Tombol Cepat Angsuran (Hijau/Biru)' },
@@ -4666,6 +4802,7 @@
             { key: 'murniBadge', label: '🎯 Angka Murni & Warna Indikator' },
             { key: 'tfWidget', label: '🏦 Mesin Hitung & Stempel TF' },
             { key: 'lipatFilter', label: '🔼 Lipat/Buka Kotak Filter Atas' },
+            { key: 'sembunyikanTglBawaan', label: '📅 Sembunyikan Tgl Bawaan UBMI' },
             { key: 'filterPlKasir', label: '🎯 Filter Bisa PL & Info Kunci Kasir' },
             { key: 'quicknav', label: '🧭 Bar Pintasan Menu Atas (4 Tab)' },
             { key: 'autocopy', label: '📋 Tahan Copy NIK & Tap Tgl Antrean' },
@@ -4681,9 +4818,15 @@
             { key: 'tarikdata', label: '📥 Tombol Tarik Data Kalkulator' },
             { key: 'bgSyncRekap', label: '⚡ Sinkron Latar Belakang Rekap & Saldo' },
             { key: 'autoLoginKeep', label: '🔑 Auto-Login & Jaga Sesi Anti-Logout' },
-            { key: 'ktp', label: '📸 Tombol KTP Lens' }
+            { key: 'ktp', label: '📸 Tombol KTP Lens' },
+            // --- KHUSUS ADMIN (DEFAULT OFF UNTUK SEMUA MEMBER, BISA DIIZINKAN KE MEMBER TERTENTU) ---
+            { key: 'dataCrashBtn', label: '👑 Database & Monitor Crash', adminOnly: true, defaultOff: true },
+            { key: 'aiAssistant', label: '👑 Asisten AI (Gemini)', adminOnly: true, defaultOff: true },
+            { key: 'sniper', label: '👑 Tombol Sniper HTML UBMI', adminOnly: true, defaultOff: true },
+            { key: 'devLog', label: '👑 Rekam Log Sistem (BlackBox)', adminOnly: true, defaultOff: true }
         ];
 
+        // SEMUA FITUR ADITYA (20 Standar Member Default ON + 3 Khusus Admin Default OFF untuk Member)
         const DAFTAR_FITUR_ADITYA = [
             { key: 'quickbarAtas', label: '🚀 Bar 5 Pintasan Cepat Atas' },
             { key: 'autoLogin', label: '🔑 Auto Fill Login & Sandi Tabungan' },
@@ -4705,7 +4848,10 @@
             { key: 'autoTasks', label: '⏰ Auto Klik Absensi Pagi' },
             { key: 'sembunyikanWarning', label: '🚫 Blokir Pop-up Koneksi Lemah' },
             { key: 'salinNik', label: '🔍 Info Lengkap & Tombol Cari NIK' },
-            { key: 'fiturPengawas', label: '👑 Fitur Pengawas & Otentikasi Abadi (Khusus)', defaultOff: true }
+            // --- KHUSUS ADMIN (DEFAULT OFF UNTUK SEMUA MEMBER, BISA DIIZINKAN KE MEMBER TERTENTU) ---
+            { key: 'fiturPengawas', label: '👑 Fitur Pengawas & Otentikasi Abadi', adminOnly: true, defaultOff: true },
+            { key: 'sniper', label: '👑 Tombol Sniper HTML Aditya', adminOnly: true, defaultOff: true },
+            { key: 'devLog', label: '👑 Rekam Log Sistem (BlackBox)', adminOnly: true, defaultOff: true }
         ];
 
         const PRESET_DASAR_11_KEYS = new Set([
@@ -4724,27 +4870,93 @@
         window.currentIzinFiturNama = '';
         window.currentIzinFiturApp = 'UBMI';
 
+        function getDefaultFeatureMapMember(appType = 'UBMI') {
+            let listDef = appType === 'ADITYA' ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
+            let mapObj = {};
+            listDef.forEach(f => {
+                mapObj[f.key] = !Boolean(f.adminOnly || f.defaultOff);
+            });
+            return mapObj;
+        }
+
         function hitungJumlahFiturAktifUser(allowedObj, appType = 'UBMI') {
             let listDef = appType === 'ADITYA' ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
             let cnt = 0;
             listDef.forEach(f => {
+                let defOn = !Boolean(f.adminOnly || f.defaultOff);
                 if (!allowedObj || typeof allowedObj !== 'object') {
-                    if (!f.defaultOff) cnt++;
+                    if (defOn) cnt++;
                 } else {
                     let v = allowedObj[f.key];
-                    if (v === undefined ? !f.defaultOff : Boolean(v)) cnt++;
+                    if (v === undefined ? defOn : Boolean(v)) cnt++;
                 }
             });
             return cnt;
+        }
+
+        function adaFiturAdminAktifUntukUser(allowedObj, appType = 'UBMI') {
+            if (!allowedObj || typeof allowedObj !== 'object') return false;
+            let listDef = appType === 'ADITYA' ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
+            return listDef.some(f => Boolean(f.adminOnly) && allowedObj[f.key] === true);
+        }
+
+        function apakahBukanDefaultMember(allowedObj, appType = 'UBMI') {
+            if (!allowedObj || typeof allowedObj !== 'object') return false;
+            let listDef = appType === 'ADITYA' ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
+            return listDef.some(f => {
+                let defOn = !Boolean(f.adminOnly || f.defaultOff);
+                let curOn = allowedObj[f.key] === undefined ? defOn : Boolean(allowedObj[f.key]);
+                return curOn !== defOn;
+            });
+        }
+
+        function terapkanDefaultTanpaAdminSemuaMember() {
+            if (!apakahAdminAktif()) return;
+            if (!confirm("🛡️ Terapkan setelan DEFAULT ke seluruh member?\n\n• Semua fitur standar member: ON\n• Semua fitur Khusus Admin (👑): OFF\n• Perangkat Admin Utama Anda tidak diubah.\n\nLanjutkan?")) return;
+
+            let defUbmi = getDefaultFeatureMapMember('UBMI');
+            let defAdit = getDefaultFeatureMapMember('ADITYA');
+
+            database.ref('KalkulatorPati5/KontrolScript').once('value').then(snap => {
+                let dbVal = snap.val() || {};
+                let updates = {};
+                let count = 0;
+                Object.keys(dbVal).forEach(hwid => {
+                    let cleanH = String(hwid).toUpperCase();
+                    if (cleanH === "PATI-5B6A6700BF5D0D96") return;
+                    if (dbVal[hwid] && dbVal[hwid].deleted === true) return;
+                    updates[hwid + '/allowedFeatures'] = defUbmi;
+                    updates[hwid + '/allowedFeaturesAditya'] = defAdit;
+                    updates[hwid + '/updatedAt'] = Date.now();
+                    count++;
+                });
+                if (count === 0) {
+                    showToast("ℹ️ Tidak ada member aktif yang perlu diperbarui.", true);
+                    return;
+                }
+                database.ref('KalkulatorPati5/KontrolScript').update(updates).then(() => {
+                    showToast(`✅ Default (Tanpa Akses Khusus Admin) diterapkan ke ${count} member!`);
+                    muatDaftarKontrolUserAdmin();
+                }).catch(() => showToast("❌ Gagal update Firebase!", true));
+            });
         }
 
         function perbaruiCounterIzinFiturModal() {
             let listDef = window.currentIzinFiturApp === 'ADITYA' ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
             let boxes = document.querySelectorAll('#list-checkbox-izin-fitur input[type="checkbox"]');
             let checked = 0;
-            boxes.forEach(b => { if (b.checked) checked++; });
+            let adminOn = 0;
+            boxes.forEach(b => {
+                if (b.checked) {
+                    checked++;
+                    if (b.dataset.adminonly === '1') adminOn++;
+                }
+            });
             let cEl = document.getElementById('counter-izin-fitur-user');
-            if (cEl) cEl.textContent = `Terpilih: ${checked} / ${listDef.length} fitur ${window.currentIzinFiturApp} diizinkan`;
+            if (cEl) {
+                let admTxt = adminOn > 0 ? ` • 👑 ${adminOn} Khusus Admin ON` : ' • Tanpa Akses Khusus Admin';
+                cEl.textContent = `Terpilih: ${checked} / ${listDef.length} fitur ${window.currentIzinFiturApp}${admTxt}`;
+            }
         }
 
         function pindahAppIzinFitur(appType) {
@@ -4761,6 +4973,7 @@
             let isAdit = (window.currentIzinFiturApp === 'ADITYA');
             let listDef = isAdit ? DAFTAR_FITUR_ADITYA : DAFTAR_FITUR_UBMI;
             let fbField = isAdit ? 'allowedFeaturesAditya' : 'allowedFeatures';
+            let stdCount = listDef.filter(f => !f.adminOnly).length;
 
             document.getElementById('judul-modal-izin-fitur').textContent = `🎛️ Izin ${window.currentIzinFiturApp}: ${nama}`;
             document.getElementById('sub-modal-izin-fitur').textContent = hwid;
@@ -4768,6 +4981,8 @@
             let bU = document.getElementById('btn-tab-izin-ubmi');
             let bA = document.getElementById('btn-tab-izin-aditya');
             if (bU && bA) {
+                bU.textContent = `🏢 Fitur UBMI (${DAFTAR_FITUR_UBMI.length})`;
+                bA.textContent = `🌐 Fitur Aditya (${DAFTAR_FITUR_ADITYA.length})`;
                 bU.style.background = !isAdit ? '#2563eb' : '#e2e8f0';
                 bU.style.color = !isAdit ? '#fff' : '#334155';
                 bA.style.background = isAdit ? '#059669' : '#e2e8f0';
@@ -4778,17 +4993,17 @@
             if (presetGrid) {
                 if (isAdit) {
                     presetGrid.innerHTML = `
-                        <button type="button" onclick="terapkanPresetFiturUser('ALL')" style="padding:6px 4px; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✅ Semua (21)</button>
-                        <button type="button" onclick="terapkanPresetFiturUser('NONE')" style="padding:6px 4px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">❌ Matikan Semua (0)</button>
-                        <button type="button" onclick="terapkanPresetFiturUser('PETIR_BANK')" style="padding:6px 4px; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">⚡ Hanya Petir & Bank</button>
-                        <button type="button" onclick="terapkanPresetFiturUser('ADIT_12')" style="padding:6px 4px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">📋 Paket Standar (12)</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('DEFAULT_MEMBER')" style="padding:6px 4px; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer;">⚡ Default Member (${stdCount})</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('ALL')" style="padding:6px 4px; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer;">👑 Buka Semua (+Admin ${listDef.length})</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('NONE')" style="padding:6px 4px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer;">❌ Matikan Semua (0)</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('ADIT_12')" style="padding:6px 4px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer;">📋 Paket Standar (12)</button>
                     `;
                 } else {
                     presetGrid.innerHTML = `
-                        <button type="button" onclick="terapkanPresetFiturUser('ALL')" style="padding:6px 4px; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✅ Semua (22)</button>
-                        <button type="button" onclick="terapkanPresetFiturUser('NONE')" style="padding:6px 4px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">❌ Matikan Semua (0)</button>
-                        <button type="button" onclick="terapkanPresetFiturUser('EDIT_ONLY')" style="padding:6px 4px; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">✏️ Hanya Edit Rincian</button>
-                        <button type="button" onclick="terapkanPresetFiturUser('BASIC_11')" style="padding:6px 4px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:6px; font-size:10.5px; font-weight:bold; cursor:pointer;">⚡ Paket Dasar (11)</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('DEFAULT_MEMBER')" style="padding:6px 4px; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer;">⚡ Default Member (${stdCount})</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('ALL')" style="padding:6px 4px; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer;">👑 Buka Semua (+Admin ${listDef.length})</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('NONE')" style="padding:6px 4px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer;">❌ Matikan Semua (0)</button>
+                        <button type="button" onclick="terapkanPresetFiturUser('BASIC_11')" style="padding:6px 4px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer;">📋 Paket Dasar (11)</button>
                     `;
                 }
             }
@@ -4800,18 +5015,33 @@
             database.ref('KalkulatorPati5/KontrolScript/' + hwid + '/' + fbField).once('value').then(snap => {
                 let curMap = snap.val();
                 listEl.innerHTML = '';
-                listDef.forEach(f => {
-                    let isOn = (!curMap || typeof curMap !== 'object')
-                        ? !f.defaultOff
-                        : (curMap[f.key] === undefined ? !f.defaultOff : Boolean(curMap[f.key]));
-                    let row = document.createElement('label');
-                    row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer; font-size:11px; font-weight:600; color:#1e293b;';
-                    row.innerHTML = `
-                        <span style="flex:1;">${f.label}</span>
-                        <input type="checkbox" data-fkey="${f.key}" ${isOn ? 'checked' : ''} onchange="perbaruiCounterIzinFiturModal()" style="width:17px; height:17px; flex:none; accent-color:${isAdit ? '#059669' : '#2563eb'}; cursor:pointer;">
-                    `;
-                    listEl.appendChild(row);
-                });
+
+                const renderSection = (judulSec, bgSec, colSec, itemsArr) => {
+                    let hdr = document.createElement('div');
+                    hdr.style.cssText = `font-size:10px; font-weight:800; padding:4px 7px; border-radius:5px; margin-top:3px; background:${bgSec}; color:${colSec};`;
+                    hdr.textContent = judulSec;
+                    listEl.appendChild(hdr);
+
+                    itemsArr.forEach(f => {
+                        let defOn = !Boolean(f.adminOnly || f.defaultOff);
+                        let isOn = (!curMap || typeof curMap !== 'object')
+                            ? defOn
+                            : (curMap[f.key] === undefined ? defOn : Boolean(curMap[f.key]));
+                        let row = document.createElement('label');
+                        let rowBg = f.adminOnly ? '#fffbeb' : '#f8fafc';
+                        let rowBd = f.adminOnly ? '#fcd34d' : '#e2e8f0';
+                        let accentCol = f.adminOnly ? '#d97706' : (isAdit ? '#059669' : '#2563eb');
+                        row.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; background:${rowBg}; border:1px solid ${rowBd}; border-radius:6px; cursor:pointer; font-size:11px; font-weight:600; color:#1e293b;`;
+                        row.innerHTML = `
+                            <span style="flex:1;">${f.label}</span>
+                            <input type="checkbox" data-fkey="${f.key}" data-adminonly="${f.adminOnly ? '1' : '0'}" ${isOn ? 'checked' : ''} onchange="perbaruiCounterIzinFiturModal()" style="width:17px; height:17px; flex:none; accent-color:${accentCol}; cursor:pointer;">
+                        `;
+                        listEl.appendChild(row);
+                    });
+                };
+
+                renderSection(`📋 Fitur Standar Member (Default ON — Bebas ON/OFF)`, '#eff6ff', '#1e40af', listDef.filter(f => !f.adminOnly));
+                renderSection(`👑 Fitur Khusus Admin (Default OFF — Centang untuk Member Tertentu)`, '#fef3c7', '#92400e', listDef.filter(f => f.adminOnly));
                 perbaruiCounterIzinFiturModal();
             });
         }
@@ -4824,7 +5054,9 @@
         function terapkanPresetFiturUser(presetName) {
             document.querySelectorAll('#list-checkbox-izin-fitur input[type="checkbox"]').forEach(chk => {
                 let k = chk.dataset.fkey;
-                if (presetName === 'ALL') chk.checked = true;
+                let isAdmOnly = chk.dataset.adminonly === '1';
+                if (presetName === 'DEFAULT_MEMBER') chk.checked = !isAdmOnly;
+                else if (presetName === 'ALL') chk.checked = true;
                 else if (presetName === 'NONE') chk.checked = false;
                 else if (presetName === 'EDIT_ONLY') chk.checked = (k === 'editRincian');
                 else if (presetName === 'BASIC_11') chk.checked = PRESET_DASAR_11_KEYS.has(k);
@@ -4842,24 +5074,24 @@
 
             let mapObj = {};
             let onCount = 0;
-            let isAllDefault = true;
+            let adminOnCount = 0;
             document.querySelectorAll('#list-checkbox-izin-fitur input[type="checkbox"]').forEach(chk => {
                 let k = chk.dataset.fkey;
                 let isOn = Boolean(chk.checked);
                 mapObj[k] = isOn;
-                if (isOn) onCount++;
-                let defItem = listDef.find(x => x.key === k);
-                let defState = defItem ? !defItem.defaultOff : true;
-                if (isOn !== defState) isAllDefault = false;
+                if (isOn) {
+                    onCount++;
+                    if (chk.dataset.adminonly === '1') adminOnCount++;
+                }
             });
 
-            // Jika persis bawaan (tanpa pembatasan), simpan null agar ringan; jika disesuaikan, simpan peta lengkapnya!
-            let valueToSave = isAllDefault ? null : mapObj;
+            // Selalu simpan peta eksplisit lengkap (semua fitur tercatat true/false) agar fitur Khusus Admin benar-benar terkendali penuh!
             let payload = { updatedAt: Date.now() };
-            payload[fbField] = valueToSave;
+            payload[fbField] = mapObj;
 
             database.ref('KalkulatorPati5/KontrolScript/' + window.currentIzinFiturHwid).update(payload).then(() => {
-                showToast(`✅ Izin fitur ${window.currentIzinFiturApp} (${window.currentIzinFiturNama}) disimpan (${onCount}/${listDef.length} aktif)!`);
+                let extra = adminOnCount > 0 ? ` • 👑 ${adminOnCount} Khusus Admin ON` : '';
+                showToast(`✅ Izin ${window.currentIzinFiturApp} (${window.currentIzinFiturNama}) disimpan (${onCount}/${listDef.length}${extra})!`);
                 tutupModalIzinFiturUser();
                 muatDaftarKontrolUserAdmin();
             });
@@ -5773,13 +6005,82 @@
         }
 
         // =====================================================
-        // MANAJER UPDATE SCRIPT GITHUB GIST KHUSUS ADMIN
+        // MANAJER UPDATE SCRIPT GITHUB GIST & SELF-UPDATE KALKULATOR PATI 5
         // =====================================================
         const GIST_TARGET_ID = "ac1b0fd0f54cf37080610bc8bc1bb70c";
         const GIST_TOKEN_STORAGE_KEY = "KalkulatorPati_GithubGistPAT_v1";
+        const SELF_REPO_STORAGE_KEY = "KalkulatorPati_SelfUpdateRepoCfg_v1";
+        const SELF_TARGET_KEY = "kalkulator_index.html";
         window.tmSelectedGistFile = "usber_remote.js";
         window.tmGistFileBuffer = null; // Menyimpan teks mentah file besar (800KB+) di RAM agar textarea Android anti-lag!
         window.tmGistLastInfo = null;
+        window.tmSelfUpdatePollTimer = null;
+
+        function utf8ToBase64Safe(str) {
+            const bytes = new TextEncoder().encode(String(str || ''));
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        function base64ToUtf8Safe(b64) {
+            const clean = String(b64 || '').replace(/\s+/g, '');
+            const bin = atob(clean);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        function getConfigRepoSelfUpdate() {
+            let def = { owner: 'faisalbolenk', repo: 'Kalkulator-rekap', path: 'index.html', branch: 'main' };
+            try {
+                let saved = JSON.parse(localStorage.getItem(SELF_REPO_STORAGE_KEY) || 'null');
+                if (saved && typeof saved === 'object') {
+                    return {
+                        owner: (saved.owner || def.owner).trim(),
+                        repo: (saved.repo || def.repo).trim(),
+                        path: (saved.path || def.path).trim(),
+                        branch: (saved.branch || def.branch).trim()
+                    };
+                }
+            } catch(e) {}
+            return def;
+        }
+
+        function refreshTampilanConfigSelfRepo() {
+            let cfg = getConfigRepoSelfUpdate();
+            let shortEl = document.getElementById('lbl_self_repo_short');
+            if (shortEl) shortEl.textContent = `${cfg.repo}/${cfg.path}`;
+            let sumEl = document.getElementById('info-self-repo-summary');
+            if (sumEl) sumEl.textContent = `${cfg.owner}/${cfg.repo} → ${cfg.path} (branch: ${cfg.branch})`;
+            if (document.getElementById('cfg_self_owner')) document.getElementById('cfg_self_owner').value = cfg.owner;
+            if (document.getElementById('cfg_self_repo')) document.getElementById('cfg_self_repo').value = cfg.repo;
+            if (document.getElementById('cfg_self_path')) document.getElementById('cfg_self_path').value = cfg.path;
+            if (document.getElementById('cfg_self_branch')) document.getElementById('cfg_self_branch').value = cfg.branch;
+        }
+
+        function toggleEditRepoSelfUpdate() {
+            let f = document.getElementById('form-edit-self-repo');
+            if (!f) return;
+            refreshTampilanConfigSelfRepo();
+            f.style.display = f.style.display === 'none' ? 'grid' : 'none';
+        }
+
+        function simpanConfigRepoSelfUpdate() {
+            let owner = (document.getElementById('cfg_self_owner')?.value || '').trim() || 'faisalbolenk';
+            let repo = (document.getElementById('cfg_self_repo')?.value || '').trim() || 'Kalkulator-rekap';
+            let path = (document.getElementById('cfg_self_path')?.value || '').trim().replace(/^\/+/, '') || 'index.html';
+            let branch = (document.getElementById('cfg_self_branch')?.value || '').trim() || 'main';
+            localStorage.setItem(SELF_REPO_STORAGE_KEY, JSON.stringify({ owner, repo, path, branch }));
+            refreshTampilanConfigSelfRepo();
+            let f = document.getElementById('form-edit-self-repo');
+            if (f) f.style.display = 'none';
+            showToast(`✅ Target Repo disimpan: ${owner}/${repo}/${path}`);
+            cekStatusGistAdmin(true);
+        }
 
         function bacaTokenGistLokal() {
             return (localStorage.getItem(GIST_TOKEN_STORAGE_KEY) || '').trim();
@@ -5833,6 +6134,7 @@
         function initTabScriptGistAdmin() {
             if (!apakahAdminAktif()) return;
             updateBadgeTokenGist();
+            refreshTampilanConfigSelfRepo();
             updateInfoBarEditorGist();
             if (!window.tmGistLastInfo) cekStatusGistAdmin(false);
         }
@@ -5846,12 +6148,30 @@
             const mapId = {
                 'usber_remote.js': 'btn-gist-file-usber',
                 'aditya_remote.js': 'btn-gist-file-aditya',
-                'license.json': 'btn-gist-file-license'
+                'license.json': 'btn-gist-file-license',
+                'kalkulator_index.html': 'btn-gist-file-kalkulator'
             };
             Object.keys(mapId).forEach(k => {
                 let b = document.getElementById(mapId[k]);
                 if (b) b.classList.toggle('selected', k === filename);
             });
+
+            let isSelf = (filename === SELF_TARGET_KEY);
+            let cfgBox = document.getElementById('box-self-update-config');
+            if (cfgBox) cfgBox.style.display = isSelf ? 'block' : 'none';
+
+            let pushBtn = document.getElementById('btn-push-gist-now');
+            if (pushBtn) {
+                if (isSelf) {
+                    pushBtn.style.background = 'linear-gradient(135deg,#059669,#0f766e)';
+                    pushBtn.innerText = '📱 UPDATE KALKULATOR PATI 5 SEKARANG (AUTO-UPDATE)';
+                } else {
+                    pushBtn.style.background = 'linear-gradient(135deg,#6d28d9,#4f46e5)';
+                    pushBtn.innerText = '🚀 UPDATE SCRIPT KE GITHUB GIST SEKARANG';
+                }
+            }
+
+            refreshTampilanConfigSelfRepo();
             updateInfoBarEditorGist();
             let resEl = document.getElementById('gist_push_result');
             if (resEl) resEl.style.display = 'none';
@@ -5867,7 +6187,10 @@
             let modeBadge = window.tmGistFileBuffer !== null
                 ? ' <span style="background:#dcfce7; color:#15803d; padding:1px 5px; border-radius:4px; font-weight:800;">⚡ Anti-Lag File</span>'
                 : '';
-            stEl.innerHTML = `Target: <b>${window.tmSelectedGistFile}</b> • <b>${kb} KB</b>${modeBadge}`;
+            let labelTarget = window.tmSelectedGistFile === SELF_TARGET_KEY
+                ? `${getConfigRepoSelfUpdate().repo}/${getConfigRepoSelfUpdate().path}`
+                : window.tmSelectedGistFile;
+            stEl.innerHTML = `Target: <b>${labelTarget}</b> • <b>${kb} KB</b>${modeBadge}`;
         }
 
         function onInputEditorGist() {
@@ -5888,9 +6211,15 @@
             let file = event.target.files && event.target.files[0];
             if (!file) return;
             let lowerName = file.name.toLowerCase();
-            if (lowerName.includes('usber')) pilihTargetFileGist('usber_remote.js');
-            else if (lowerName.includes('aditya')) pilihTargetFileGist('aditya_remote.js');
-            else if (lowerName.includes('license') || lowerName.endsWith('.json')) pilihTargetFileGist('license.json');
+            if (lowerName.endsWith('.html') || lowerName.endsWith('.htm') || lowerName.includes('kalkulator')) {
+                pilihTargetFileGist(SELF_TARGET_KEY);
+            } else if (lowerName.includes('usber')) {
+                pilihTargetFileGist('usber_remote.js');
+            } else if (lowerName.includes('aditya')) {
+                pilihTargetFileGist('aditya_remote.js');
+            } else if (lowerName.includes('license') || lowerName.endsWith('.json')) {
+                pilihTargetFileGist('license.json');
+            }
 
             let reader = new FileReader();
             reader.onload = function(e) {
@@ -5898,7 +6227,6 @@
                 let ed = document.getElementById('gist_script_editor');
                 let kb = (new Blob([text]).size / 1024).toFixed(1);
                 if (text.length > 120000) {
-                    // Simpan isi penuh di RAM agar HP tidak lag merender ratusan KB di dalam textarea!
                     window.tmGistFileBuffer = text;
                     if (ed) {
                         ed.readOnly = true;
@@ -5912,7 +6240,8 @@
                     }
                 }
                 updateInfoBarEditorGist();
-                showToast(`✅ File ${file.name} (${kb} KB) siap di-push ke ${window.tmSelectedGistFile}!`);
+                let lbl = window.tmSelectedGistFile === SELF_TARGET_KEY ? 'Kalkulator Pati 5 (index.html)' : window.tmSelectedGistFile;
+                showToast(`✅ File ${file.name} (${kb} KB) siap di-push ke ${lbl}!`);
             };
             reader.readAsText(file);
         }
@@ -5924,7 +6253,7 @@
                     txt = await navigator.clipboard.readText();
                 }
                 if (!txt) {
-                    showToast("⚠️ Clipboard kosong! Salin script obfuscate dulu atau gunakan Pilih File.", true);
+                    showToast("⚠️ Clipboard kosong! Salin script/HTML dulu atau gunakan Pilih File.", true);
                     return;
                 }
                 let ed = document.getElementById('gist_script_editor');
@@ -5940,7 +6269,7 @@
                     if (ed) { ed.readOnly = false; ed.value = txt; }
                 }
                 updateInfoBarEditorGist();
-                showToast(`📋 Berhasil ditempel (${kb} KB) untuk ${window.tmSelectedGistFile}!`);
+                showToast(`📋 Berhasil ditempel (${kb} KB)!`);
             } catch(e) {
                 showToast("⚠️ Gagal baca clipboard otomatis. Ketuk kotak teks lalu tempel manual / pakai Pilih File.", true);
             }
@@ -5951,43 +6280,96 @@
             let tok = bacaTokenGistLokal();
             if (tok) headers['Authorization'] = 'Bearer ' + tok;
 
+            let okCount = 0;
             try {
                 let res = await fetch(`https://api.github.com/gists/${GIST_TARGET_ID}?t=${Date.now()}`, {
                     method: 'GET',
                     headers: headers,
                     cache: 'no-store'
                 });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                let data = await res.json();
-                window.tmGistLastInfo = data;
+                if (res.ok) {
+                    let data = await res.json();
+                    window.tmGistLastInfo = data;
+                    let files = data.files || {};
+                    const setMeta = (fname, elId) => {
+                        let el = document.getElementById(elId);
+                        if (!el) return;
+                        if (files[fname]) {
+                            let kb = ((files[fname].size || 0) / 1024).toFixed(1);
+                            el.textContent = `${kb} KB`;
+                        } else {
+                            el.textContent = 'Belum ada';
+                        }
+                    };
+                    setMeta('usber_remote.js', 'meta-gist-usber');
+                    setMeta('aditya_remote.js', 'meta-gist-aditya');
+                    setMeta('license.json', 'meta-gist-license');
+                    okCount++;
+                }
+            } catch(e) {}
 
-                let files = data.files || {};
-                const setMeta = (fname, elId) => {
-                    let el = document.getElementById(elId);
-                    if (!el) return;
-                    if (files[fname]) {
-                        let kb = ((files[fname].size || 0) / 1024).toFixed(1);
-                        el.textContent = `${kb} KB`;
-                    } else {
-                        el.textContent = 'Belum ada';
-                    }
-                };
-                setMeta('usber_remote.js', 'meta-gist-usber');
-                setMeta('aditya_remote.js', 'meta-gist-aditya');
-                setMeta('license.json', 'meta-gist-license');
-                if (showNotif) showToast('✅ Status Gist terbaru dimuat!');
-            } catch(e) {
-                if (showNotif) showToast('⚠️ Gagal cek Gist: ' + e.message, true);
+            // Cek ukuran file Kalkulator Pati 5 (index.html) di GitHub Repo
+            try {
+                let cfg = getConfigRepoSelfUpdate();
+                let rRepo = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, {
+                    method: 'GET',
+                    headers: headers,
+                    cache: 'no-store'
+                });
+                let metaK = document.getElementById('meta-gist-kalkulator');
+                if (rRepo.ok) {
+                    let dRepo = await rRepo.json();
+                    let kbK = ((dRepo.size || 0) / 1024).toFixed(1);
+                    if (metaK) metaK.textContent = `${kbK} KB (Live)`;
+                    okCount++;
+                } else if (metaK) {
+                    metaK.textContent = `Cek Repo (${rRepo.status})`;
+                }
+            } catch(e) {}
+
+            if (showNotif) {
+                showToast(okCount > 0 ? '✅ Status Gist & Kalkulator Pati 5 terbaru dimuat!' : '⚠️ Gagal cek status GitHub!', okCount === 0);
             }
         }
 
         async function tarikIsiFileDariGist() {
             let fname = window.tmSelectedGistFile;
+            let headers = { 'Accept': 'application/vnd.github+json' };
+            let tok = bacaTokenGistLokal();
+            if (tok) headers['Authorization'] = 'Bearer ' + tok;
+
+            if (fname === SELF_TARGET_KEY) {
+                let cfg = getConfigRepoSelfUpdate();
+                showToast(`⏳ Menarik ${cfg.path} dari ${cfg.repo}...`);
+                try {
+                    let rRepo = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+                    if (!rRepo.ok) throw new Error('HTTP ' + rRepo.status);
+                    let dRepo = await rRepo.json();
+                    let content = '';
+                    if (dRepo.content && dRepo.encoding === 'base64') {
+                        content = base64ToUtf8Safe(dRepo.content);
+                    } else if (dRepo.download_url) {
+                        let rawR = await fetch(dRepo.download_url + `?t=${Date.now()}`, { cache: 'no-store' });
+                        if (rawR.ok) content = await rawR.text();
+                    }
+                    if (!content) throw new Error('Isi file kosong');
+                    let ed = document.getElementById('gist_script_editor');
+                    let kb = (new Blob([content]).size / 1024).toFixed(1);
+                    window.tmGistFileBuffer = content;
+                    if (ed) {
+                        ed.readOnly = true;
+                        ed.value = `[MODE ANTI-LAG — ISI KALKULATOR DITARIK DARI GITHUB]\nRepo: ${cfg.owner}/${cfg.repo}/${cfg.path} (${kb} KB)\n\n${content.slice(0, 600)}\n...\n${content.slice(-300)}`;
+                    }
+                    updateInfoBarEditorGist();
+                    showToast(`✅ ${cfg.path} (${kb} KB) berhasil ditarik!`);
+                } catch(e) {
+                    showToast(`❌ Gagal tarik ${cfg.path}: ${e.message}`, true);
+                }
+                return;
+            }
+
             showToast(`⏳ Menarik ${fname} dari GitHub Gist...`);
             try {
-                let headers = { 'Accept': 'application/vnd.github+json' };
-                let tok = bacaTokenGistLokal();
-                if (tok) headers['Authorization'] = 'Bearer ' + tok;
                 let res = await fetch(`https://api.github.com/gists/${GIST_TARGET_ID}?t=${Date.now()}`, { headers, cache: 'no-store' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 let data = await res.json();
@@ -6066,11 +6448,130 @@
             }).catch(() => showToast("❌ Gagal mengambil data Operator!", true));
         }
 
+        function muatUlangKalkulatorVersiBaru() {
+            let baseUrl = window.location.href.split('?')[0].split('#')[0];
+            window.location.replace(baseUrl + '?v=' + Date.now());
+        }
+
+        function mulaiPantauAutoReloadPages(cfg, tok, expectedCommitSha) {
+            clearInterval(window.tmSelfUpdatePollTimer);
+            let tries = 0;
+            const maxTries = 18; // ~90 detik
+            window.tmSelfUpdatePollTimer = setInterval(async () => {
+                tries++;
+                let stSpan = document.getElementById('self_update_deploy_status');
+                if (stSpan) stSpan.textContent = `⏳ Menunggu GitHub Pages selesai publish (${tries * 5} dtk)...`;
+                try {
+                    let rBuild = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/pages/builds/latest?t=${Date.now()}`, {
+                        headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json' },
+                        cache: 'no-store'
+                    });
+                    if (rBuild.ok) {
+                        let bData = await rBuild.json();
+                        if (bData && bData.status === 'built' && bData.commit === expectedCommitSha) {
+                            clearInterval(window.tmSelfUpdatePollTimer);
+                            if (stSpan) stSpan.innerHTML = '🎉 <b>GitHub Pages SUDAH LIVE! Memuat ulang otomatis...</b>';
+                            showToast('🎉 Kalkulator Pati 5 baru sudah aktif! Memuat ulang...');
+                            setTimeout(muatUlangKalkulatorVersiBaru, 1800);
+                            return;
+                        }
+                    }
+                } catch(e) {}
+                if (tries >= maxTries) {
+                    clearInterval(window.tmSelfUpdatePollTimer);
+                    if (stSpan) stSpan.innerHTML = '✅ Silakan klik tombol <b>Muat Ulang Versi Baru</b> di bawah ini.';
+                }
+            }, 5000);
+        }
+
+        async function pushKalkulatorPati5SelfUpdate(finalContent, kb, tok, btn, resBox) {
+            let lowerSample = finalContent.slice(0, 600).toLowerCase();
+            let lowerTail = finalContent.slice(-400).toLowerCase();
+            if ((!lowerSample.includes('<!doctype html') && !lowerSample.includes('<html')) || !lowerTail.includes('</html>')) {
+                showToast("❌ File bukan HTML utuh! Pastikan pilih file kalkulatorpati5 .html yang lengkap.", true);
+                return;
+            }
+
+            let cfg = getConfigRepoSelfUpdate();
+            if (!confirm(`📱 UPDATE KALKULATOR PATI 5 SENDIRI (${kb} KB)?\n\nTarget: ${cfg.owner}/${cfg.repo}/${cfg.path} (${cfg.branch})\nSetelah terkirim, GitHub Pages akan otomatis memperbarui aplikasi ini!`)) return;
+
+            if (btn) { btn.disabled = true; btn.innerText = `⏳ Mengunggah ${cfg.path} (${kb} KB)...`; }
+            if (resBox) resBox.style.display = 'none';
+
+            try {
+                let apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+                let headers = {
+                    'Authorization': 'Bearer ' + tok,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                };
+
+                // 1. Ambil SHA file saat ini agar GitHub mengizinkan timpa file
+                let currentSha = null;
+                let rGet = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { method: 'GET', headers, cache: 'no-store' });
+                if (rGet.ok) {
+                    let dGet = await rGet.json();
+                    currentSha = dGet.sha || null;
+                } else if (rGet.status === 401 || rGet.status === 403) {
+                    throw new Error(`HTTP ${rGet.status} — Token GitHub harus punya izin "repo" untuk update Kalkulator Pati 5!`);
+                }
+
+                // 2. Encode UTF-8 ke Base64 secara aman (chunked anti-crash emoji & file besar)
+                let b64Content = utf8ToBase64Safe(finalContent);
+                let jamStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                let putBody = {
+                    message: `Auto-Update Kalkulator Pati 5 (${getTodayString()} ${jamStr})`,
+                    content: b64Content,
+                    branch: cfg.branch
+                };
+                if (currentSha) putBody.sha = currentSha;
+
+                let rPut = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: headers,
+                    body: JSON.stringify(putBody)
+                });
+                let jPut = await rPut.json().catch(() => ({}));
+                if (!rPut.ok) {
+                    let msgErr = jPut.message || ('HTTP ' + rPut.status);
+                    throw new Error(msgErr + (rPut.status === 401 || rPut.status === 403 || rPut.status === 404 ? ' (Pastikan Token punya centang izin "repo" & nama repo benar!)' : ''));
+                }
+
+                let newCommitSha = jPut.commit && jPut.commit.sha ? jPut.commit.sha : '';
+                if (resBox) {
+                    resBox.style.display = 'block';
+                    resBox.style.background = '#dcfce7';
+                    resBox.style.color = '#166534';
+                    resBox.style.border = '1px solid #86efac';
+                    resBox.innerHTML = `✅ BERHASIL DIKIRIM! <b>${cfg.path}</b> (${kb} KB) sudah masuk GitHub pukul <b>${jamStr}</b>.<br>
+                        <div id="self_update_deploy_status" style="margin-top:4px; color:#0f766e;">⏳ Memantau GitHub Pages publish otomatis (±25-45 detik)...</div>
+                        <button type="button" onclick="muatUlangKalkulatorVersiBaru()" style="margin-top:7px; width:100%; padding:8px; background:#059669; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:11.5px; cursor:pointer;">🔄 Muat Ulang Versi Baru Sekarang</button>`;
+                }
+                showToast(`📱 Kalkulator Pati 5 (${kb} KB) terkirim! Menunggu auto-update...`);
+                cekStatusGistAdmin(false);
+                if (newCommitSha) mulaiPantauAutoReloadPages(cfg, tok, newCommitSha);
+            } catch(err) {
+                if (resBox) {
+                    resBox.style.display = 'block';
+                    resBox.style.background = '#fee2e2';
+                    resBox.style.color = '#991b1b';
+                    resBox.style.border = '1px solid #fca5a5';
+                    resBox.innerHTML = `❌ Gagal Self-Update Kalkulator: ${err.message}`;
+                }
+                showToast("❌ Gagal Update Kalkulator Pati 5!", true);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = "📱 UPDATE KALKULATOR PATI 5 SEKARANG (AUTO-UPDATE)";
+                }
+            }
+        }
+
         async function pushScriptKeGithubGist() {
             if (!apakahAdminAktif()) return;
             let tok = bacaTokenGistLokal();
             if (!tok) {
-                showToast("⚠️ Simpan GitHub Token (PAT izin gist) terlebih dahulu!", true);
+                showToast("⚠️ Simpan GitHub Token terlebih dahulu!", true);
                 let inp = document.getElementById('gist_pat_input');
                 if (inp) inp.focus();
                 return;
@@ -6080,7 +6581,16 @@
             let ed = document.getElementById('gist_script_editor');
             let finalContent = window.tmGistFileBuffer !== null ? window.tmGistFileBuffer : (ed ? ed.value : '');
             if (!finalContent || finalContent.trim().length < 5) {
-                showToast(`⚠️ Isi ${fname} masih kosong! Tempel script atau pilih file dulu.`, true);
+                showToast(`⚠️ Isi target masih kosong! Tempel script/HTML atau pilih file dulu.`, true);
+                return;
+            }
+
+            let kb = (new Blob([finalContent]).size / 1024).toFixed(1);
+            let btn = document.getElementById('btn-push-gist-now');
+            let resBox = document.getElementById('gist_push_result');
+
+            if (fname === SELF_TARGET_KEY) {
+                await pushKalkulatorPati5SelfUpdate(finalContent, kb, tok, btn, resBox);
                 return;
             }
 
@@ -6093,11 +6603,8 @@
                 }
             }
 
-            let kb = (new Blob([finalContent]).size / 1024).toFixed(1);
             if (!confirm(`🚀 Update file "${fname}" (${kb} KB) ke GitHub Gist sekarang?\nSemua perangkat teman akan otomatis mengambil script baru ini.`)) return;
 
-            let btn = document.getElementById('btn-push-gist-now');
-            let resBox = document.getElementById('gist_push_result');
             if (btn) { btn.disabled = true; btn.innerText = `⏳ Mengunggah ${fname} (${kb} KB)...`; }
             if (resBox) resBox.style.display = 'none';
 
