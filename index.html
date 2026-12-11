@@ -4826,13 +4826,11 @@
             { key: 'devLog', label: '👑 Rekam Log Sistem (BlackBox)', adminOnly: true, defaultOff: true }
         ];
 
-        // SEMUA FITUR ADITYA (20 Standar Member Default ON + 3 Khusus Admin Default OFF untuk Member)
+        // SEMUA FITUR ADITYA (17 Standar Member Default ON + 6 Khusus Admin Default OFF untuk Member)
         const DAFTAR_FITUR_ADITYA = [
             { key: 'quickbarAtas', label: '🚀 Bar 5 Pintasan Cepat Atas' },
             { key: 'autoLogin', label: '🔑 Auto Fill Login & Sandi Tabungan' },
             { key: 'tombolPetir', label: '⚡ Tombol Petir (Auto Fill Drop)' },
-            { key: 'unlockGpsFoto', label: '📷 Saklar Kamera vs Galeri' },
-            { key: 'gpsLockPanel', label: '📍 Panel Kunci GPS & Titik Kantor' },
             { key: 'radarUbmiDrop', label: '🔎 Radar Crash UBMI di Form Drop' },
             { key: 'kompresFoto', label: '🖼️ Kompres Foto KTP/Orang (Cepat)' },
             { key: 'bankNasabah', label: '🏦 Panel Bank Nasabah & WA' },
@@ -4845,10 +4843,12 @@
             { key: 'radarTotal', label: '📡 Sinkronisasi Target, Drop & Rekap' },
             { key: 'bgHarvestAditya', label: '🔄 Penyedot Latar Belakang Aditya' },
             { key: 'bukaMenuRahasia', label: '💬 Buka Menu Rahasia (Chat/Helpdesk/Notes)' },
-            { key: 'autoTasks', label: '⏰ Auto Klik Absensi Pagi' },
             { key: 'sembunyikanWarning', label: '🚫 Blokir Pop-up Koneksi Lemah' },
             { key: 'salinNik', label: '🔍 Info Lengkap & Tombol Cari NIK' },
             // --- KHUSUS ADMIN (DEFAULT OFF UNTUK SEMUA MEMBER, BISA DIIZINKAN KE MEMBER TERTENTU) ---
+            { key: 'unlockGpsFoto', label: '👑 Saklar Kamera vs Galeri', adminOnly: true, defaultOff: true },
+            { key: 'gpsLockPanel', label: '👑 Panel Kunci GPS & Titik Kantor', adminOnly: true, defaultOff: true },
+            { key: 'autoTasks', label: '👑 Auto Klik Absensi Pagi', adminOnly: true, defaultOff: true },
             { key: 'fiturPengawas', label: '👑 Fitur Pengawas & Otentikasi Abadi', adminOnly: true, defaultOff: true },
             { key: 'sniper', label: '👑 Tombol Sniper HTML Aditya', adminOnly: true, defaultOff: true },
             { key: 'devLog', label: '👑 Rekam Log Sistem (BlackBox)', adminOnly: true, defaultOff: true }
@@ -4860,9 +4860,9 @@
         ]);
 
         const PRESET_ADITYA_STANDAR_12_KEYS = new Set([
-            'quickbarAtas', 'autoLogin', 'tombolPetir', 'unlockGpsFoto', 'kompresFoto',
-            'bankNasabah', 'kalkulator', 'cadanganKolom', 'rencanaCommand', 'statistikAuto',
-            'kalkulasiAutoRow', 'sembunyikanWarning'
+            'quickbarAtas', 'autoLogin', 'tombolPetir', 'kompresFoto', 'bankNasabah',
+            'kalkulator', 'cadanganKolom', 'rencanaCommand', 'statistikAuto',
+            'kalkulasiAutoRow', 'radarTotal', 'sembunyikanWarning'
         ]);
 
         window.operatorCachedAllowedMap = {};
