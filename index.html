@@ -1192,6 +1192,48 @@
                 </div>
             </div>
 
+            <!-- PANEL ALUR UPDATE OFFLINE + OBFUSCATE OTOMATIS + OTA FIREBASE (KHUSUS UBMI & ADITYA) -->
+            <div id="box-js-ota-obf-pipeline" class="gist-box-subtle" style="background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:8px; padding:9px; margin-bottom:8px; font-size:10.5px; color:#1e293b;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #ddd6fe; padding-bottom:4px;">
+                    <b style="color:#5b21b6; font-size:11.5px;">🔐 Alur Update Offline &amp; Obfuscate Otomatis</b>
+                    <span id="ota_local_status_badge" style="font-size:9.5px; font-weight:800; padding:2px 6px; border-radius:8px; background:#e0e7ff; color:#3730a3;">Cache: Bawaan</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:7px;">
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700;">
+                        <input type="checkbox" id="chk_pipe_offline_first" checked style="width:15px; height:15px; flex:none;">
+                        <span>1. Update Offline dulu ke Aplikasi HP Saya (AndroidTM)</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700;">
+                        <input type="checkbox" id="chk_pipe_auto_obf" checked style="width:15px; height:15px; flex:none;">
+                        <span>2. Obfuscate Otomatis sebelum kirim ke GitHub Gist</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700;">
+                        <input type="checkbox" id="chk_pipe_sync_ota_fb" checked style="width:15px; height:15px; flex:none;">
+                        <span>3. Catat Commit &amp; Versi ke Firebase <code>config/ota_meta</code></span>
+                    </label>
+                </div>
+                <div style="display:grid; grid-template-columns:1.35fr 1fr; gap:5px; align-items:center; margin-bottom:6px;">
+                    <select id="sel_obf_mode" style="padding:5px 6px; border:1px solid #c4b5fd; border-radius:6px; font-size:10.5px; font-weight:700; color:#4c1d95; background:#fff;">
+                        <option value="multilayer">⚡ Multi-Layer RC4+XOR (Anti-Lag 1MB+)</option>
+                        <option value="strip_multilayer">🛡️ Hapus Komentar + Multi-Layer RC4+XOR</option>
+                    </select>
+                    <label style="display:flex; align-items:center; gap:4px; font-size:10px; font-weight:700; color:#475569; cursor:pointer;">
+                        <input type="checkbox" id="chk_obf_keep_header" checked style="width:14px; height:14px; flex:none;">
+                        <span>Simpan Header UserScript</span>
+                    </label>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">
+                    <button type="button" onclick="terapkanUpdateOfflineLokalSaja()" style="padding:7px 5px; background:linear-gradient(135deg,#059669,#0d9488); color:#fff; border:none; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">📱 1. Update Offline HP Saya</button>
+                    <button type="button" onclick="jalankanObfuscatePreviewSekarang()" style="padding:7px 5px; background:linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff; border:none; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">🔐 2. Obfuscate Sekarang</button>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 0.85fr; gap:5px;">
+                    <button type="button" onclick="unduhScriptLokalCadangan(false)" style="padding:6px 4px; background:#e2e8f0; color:#1e293b; border:1px solid #cbd5e1; border-radius:6px; font-size:10px; font-weight:800; cursor:pointer;">⬇️ Unduh .js Asli</button>
+                    <button type="button" onclick="unduhScriptLokalCadangan(true)" style="padding:6px 4px; background:#ede9fe; color:#5b21b6; border:1px solid #c4b5fd; border-radius:6px; font-size:10px; font-weight:800; cursor:pointer;">⬇️ Unduh .js Obfuscate</button>
+                    <button type="button" onclick="resetCacheOfflineTargetScript()" style="padding:6px 4px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; font-size:10px; font-weight:800; cursor:pointer;">↩️ Reset HP</button>
+                </div>
+                <div id="obf_preview_status" style="display:none; margin-top:6px; padding:5px 7px; border-radius:6px; font-size:10px; font-weight:700; background:#dcfce7; color:#166534; border:1px solid #86efac;"></div>
+            </div>
+
             <!-- TOMBOL AKSI CEPAT INPUT FILE / PASTE / TARIK / SINKRON -->
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:7px;">
                 <input type="file" id="gist_file_picker" accept=".js,.json,.html,.htm,.txt" style="display:none;" onchange="muatFileLokalKeGistEditor(event)">
@@ -1206,10 +1248,10 @@
                 <span id="gist_editor_status_txt">Target: <b>usber_remote.js</b> • 0 KB</span>
                 <span onclick="bersihkanEditorGist()" style="color:#dc2626; font-weight:bold; cursor:pointer;">🗑️ Bersihkan</span>
             </div>
-            <textarea id="gist_script_editor" rows="8" oninput="onInputEditorGist()" placeholder="Tempel script hasil obfuscate atau file HTML Kalkulator Pati 5 di sini, ATAU klik '📂 Pilih File .js/.html/.json' agar HP anti-lag..." style="width:100%; border:1px solid #cbd5e1; border-top:none; border-radius:0 0 6px 6px; padding:8px; font-family:monospace; font-size:10.5px; text-align:left; resize:vertical; box-sizing:border-box;"></textarea>
+            <textarea id="gist_script_editor" rows="8" oninput="onInputEditorGist()" placeholder="Pilih/tempel file script ASLI (usber / aditya) atau HTML Kalkulator Pati 5 di sini. Bisa langsung Update Offline ke HP Anda dulu, lalu Obfuscate otomatis & kirim ke GitHub Gist!" style="width:100%; border:1px solid #cbd5e1; border-top:none; border-radius:0 0 6px 6px; padding:8px; font-family:monospace; font-size:10.5px; text-align:left; resize:vertical; box-sizing:border-box;"></textarea>
 
-            <button type="button" id="btn-push-gist-now" onclick="pushScriptKeGithubGist()" style="width:100%; margin-top:9px; padding:12px; background:linear-gradient(135deg,#6d28d9,#4f46e5); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(109,40,217,0.35);">
-                🚀 UPDATE SCRIPT KE GITHUB GIST SEKARANG
+            <button type="button" id="btn-push-gist-now" onclick="pushScriptKeGithubGist()" style="width:100%; margin-top:9px; padding:12px; background:linear-gradient(135deg,#6d28d9,#4f46e5); color:#fff; border:none; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(109,40,217,0.35);">
+                🚀 UPDATE OFFLINE ➔ OBFUSCATE ➔ KIRIM GIST + OTA
             </button>
 
             <div id="gist_push_result" style="display:none; margin-top:8px; padding:8px 10px; border-radius:7px; font-size:11px; font-weight:bold; line-height:1.45;"></div>
@@ -4848,6 +4890,7 @@
             { key: 'autoLunasDrop', label: '🎉 Auto-Lunas Pinjaman Lama Saat Drop' },
             { key: 'hitung', label: '🧮 Tombol Hitung Bln & Kirim Saldo' },
             { key: 'tarikdata', label: '📥 Tombol Tarik Data Kalkulator' },
+            { key: 'bukuStortingStoran', label: '📊 Data Statistik & Kwitansi (Buku Storting)' },
             { key: 'bgSyncRekap', label: '⚡ Sinkron Latar Belakang Rekap & Saldo' },
             { key: 'autoLoginKeep', label: '🔑 Auto-Login & Jaga Sesi Anti-Logout' },
             { key: 'ktp', label: '📸 Tombol KTP Lens' },
@@ -6178,6 +6221,7 @@
             if (!apakahAdminAktif()) return;
             updateBadgeTokenGist();
             refreshTampilanConfigSelfRepo();
+            if (typeof refreshStatusCacheOfflineScript === 'function') refreshStatusCacheOfflineScript();
             updateInfoBarEditorGist();
             if (!window.tmGistLastInfo) cekStatusGistAdmin(false);
         }
@@ -6199,18 +6243,29 @@
                 if (b) b.classList.toggle('selected', k === filename);
             });
 
+            window.tmObfuscatedBuffer = null;
+            let obfSt = document.getElementById('obf_preview_status');
+            if (obfSt) obfSt.style.display = 'none';
+
             let isSelf = (filename === SELF_TARGET_KEY);
+            let isJsTarget = (filename === 'usber_remote.js' || filename === 'aditya_remote.js');
             let cfgBox = document.getElementById('box-self-update-config');
             if (cfgBox) cfgBox.style.display = isSelf ? 'block' : 'none';
+            let pipeBox = document.getElementById('box-js-ota-obf-pipeline');
+            if (pipeBox) pipeBox.style.display = isJsTarget ? 'block' : 'none';
+            if (isJsTarget && typeof refreshStatusCacheOfflineScript === 'function') refreshStatusCacheOfflineScript();
 
             let pushBtn = document.getElementById('btn-push-gist-now');
             if (pushBtn) {
                 if (isSelf) {
                     pushBtn.style.background = 'linear-gradient(135deg,#059669,#0f766e)';
                     pushBtn.innerText = '📱 UPDATE KALKULATOR PATI 5 SEKARANG (AUTO-UPDATE)';
+                } else if (isJsTarget) {
+                    pushBtn.style.background = 'linear-gradient(135deg,#6d28d9,#4f46e5)';
+                    pushBtn.innerText = '🚀 UPDATE OFFLINE ➔ OBFUSCATE ➔ KIRIM GIST + OTA';
                 } else {
                     pushBtn.style.background = 'linear-gradient(135deg,#6d28d9,#4f46e5)';
-                    pushBtn.innerText = '🚀 UPDATE SCRIPT KE GITHUB GIST SEKARANG';
+                    pushBtn.innerText = '🚀 UPDATE FILE KE GITHUB GIST SEKARANG';
                 }
             }
 
@@ -6238,11 +6293,17 @@
 
         function onInputEditorGist() {
             window.tmGistFileBuffer = null;
+            window.tmObfuscatedBuffer = null;
+            let obfSt = document.getElementById('obf_preview_status');
+            if (obfSt) obfSt.style.display = 'none';
             updateInfoBarEditorGist();
         }
 
         function bersihkanEditorGist() {
             window.tmGistFileBuffer = null;
+            window.tmObfuscatedBuffer = null;
+            let obfSt = document.getElementById('obf_preview_status');
+            if (obfSt) obfSt.style.display = 'none';
             let ed = document.getElementById('gist_script_editor');
             if (ed) { ed.value = ''; ed.readOnly = false; }
             let fp = document.getElementById('gist_file_picker');
@@ -6610,6 +6671,333 @@
             }
         }
 
+        // =====================================================
+        // MESIN UPDATE OFFLINE APK + OBFUSCATOR OTOMATIS MULTI-LAYER + OTA FIREBASE
+        // =====================================================
+        window.tmObfuscatedBuffer = null;
+
+        function getOtaAppKeyFromTarget(fname) {
+            if (fname === 'usber_remote.js') return 'usber';
+            if (fname === 'aditya_remote.js') return 'aditya';
+            return '';
+        }
+
+        function getRawEditorScriptContent() {
+            let ed = document.getElementById('gist_script_editor');
+            return window.tmGistFileBuffer !== null ? window.tmGistFileBuffer : (ed ? ed.value : '');
+        }
+
+        function ekstrakVersiDariScript(code) {
+            try {
+                let m = String(code || '').slice(0, 1200).match(/@version\s+([^\r\n]+)/i);
+                if (m && m[1]) return m[1].trim();
+                let m2 = String(code || '').slice(0, 3500).match(/TM_OTA_BUILTIN_VER\s*=\s*['"]([^'"]+)['"]/);
+                if (m2 && m2[1]) return m2[1].trim();
+            } catch(e) {}
+            let d = new Date();
+            return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
+        }
+
+        function tulisBridgeChunkOtaLokal(appKey, code, metaObj) {
+            const prefix = 'tm_ota_' + appKey + '_v1';
+            const CHUNK = 60000;
+            let prevCnt = 0;
+            try {
+                let prevRaw = bacaMemoriLintasWebView(prefix + '_meta') || localStorage.getItem(prefix + '_meta') || '';
+                if (prevRaw && prevRaw.startsWith('{')) prevCnt = parseInt(JSON.parse(prevRaw).chunks || 0, 10) || 0;
+            } catch(e) {}
+
+            let cnt = Math.ceil(code.length / CHUNK);
+            for (let i = 0; i < cnt; i++) {
+                let part = code.slice(i * CHUNK, (i + 1) * CHUNK);
+                tulisMemoriLintasWebView(prefix + '_c' + i, part);
+                try { localStorage.setItem(prefix + '_c' + i, part); } catch(e) {}
+            }
+            for (let j = cnt; j < prevCnt; j++) {
+                tulisMemoriLintasWebView(prefix + '_c' + j, '');
+                try { localStorage.removeItem(prefix + '_c' + j); } catch(e) {}
+            }
+            let finalMeta = Object.assign({}, metaObj || {}, { chunks: cnt, len: code.length, savedAt: Date.now() });
+            let metaStr = JSON.stringify(finalMeta);
+            tulisMemoriLintasWebView(prefix + '_meta', metaStr);
+            try { localStorage.setItem(prefix + '_meta', metaStr); } catch(e) {}
+            return finalMeta;
+        }
+
+        function bacaMetaOtaLokal(appKey) {
+            const prefix = 'tm_ota_' + appKey + '_v1';
+            try {
+                let raw = bacaMemoriLintasWebView(prefix + '_meta') || localStorage.getItem(prefix + '_meta') || '';
+                if (raw && raw.startsWith('{')) return JSON.parse(raw);
+            } catch(e) {}
+            return null;
+        }
+
+        function refreshStatusCacheOfflineScript() {
+            let bdg = document.getElementById('ota_local_status_badge');
+            if (!bdg) return;
+            let appKey = getOtaAppKeyFromTarget(window.tmSelectedGistFile);
+            if (!appKey) return;
+            let meta = bacaMetaOtaLokal(appKey);
+            if (meta && meta.chunks > 0) {
+                let kb = ((meta.len || 0) / 1024).toFixed(0);
+                bdg.textContent = (meta.forceOffline ? '📱 Offline ' : '☁️ OTA ') + (meta.version || '') + ' (' + kb + 'KB)';
+                bdg.style.background = '#dcfce7';
+                bdg.style.color = '#166534';
+            } else {
+                bdg.textContent = '📦 Bawaan APK';
+                bdg.style.background = '#e0e7ff';
+                bdg.style.color = '#3730a3';
+            }
+        }
+
+        function resetCacheOfflineTargetScript() {
+            let appKey = getOtaAppKeyFromTarget(window.tmSelectedGistFile);
+            if (!appKey) return;
+            if (!confirm(`Hapus cache Offline/OTA untuk ${appKey.toUpperCase()} di HP ini agar kembali memakai script bawaan APK?`)) return;
+            const prefix = 'tm_ota_' + appKey + '_v1';
+            let meta = bacaMetaOtaLokal(appKey);
+            let cnt = meta ? (parseInt(meta.chunks || 0, 10) || 0) : 25;
+            for (let i = 0; i < Math.max(cnt, 25); i++) {
+                tulisMemoriLintasWebView(prefix + '_c' + i, '');
+                try { localStorage.removeItem(prefix + '_c' + i); } catch(e) {}
+            }
+            tulisMemoriLintasWebView(prefix + '_meta', '');
+            try { localStorage.removeItem(prefix + '_meta'); } catch(e) {}
+            refreshStatusCacheOfflineScript();
+            showToast(`↩️ Cache offline ${appKey.toUpperCase()} direset ke bawaan APK.`);
+        }
+
+        function stripFullLineCommentsAman(src) {
+            // Hanya hapus baris yang 100% komentar (// ...) & baris kosong berlebih agar 0% merusak string/regex/URL!
+            return String(src || '')
+                .split(/\r?\n/)
+                .filter(line => {
+                    let t = line.trim();
+                    if (!t) return false;
+                    if (t.startsWith('//') && !t.startsWith('// ==') && !t.startsWith('// @')) return false;
+                    return true;
+                })
+                .join('\n');
+        }
+
+        function bytesToBase64Chunked(bytes) {
+            let bin = '';
+            const step = 0x8000;
+            for (let i = 0; i < bytes.length; i += step) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+            }
+            return btoa(bin);
+        }
+
+        function obfuscateScriptOtomatis(rawCode, opts = {}) {
+            let code = String(rawCode || '');
+            if (code.includes('/*TM-OBF-V1*/')) {
+                return { code: code, alreadyObfuscated: true, origBytes: new Blob([code]).size, obfBytes: new Blob([code]).size, ms: 0 };
+            }
+            let t0 = performance.now();
+            let keepHeader = opts.keepHeader !== false;
+            let mode = opts.mode || 'multilayer';
+
+            // Pisahkan header Tampermonkey (// ==UserScript== ... // ==/UserScript==) bila ada
+            let headerPart = '';
+            let bodyPart = code;
+            let mHdr = code.match(/(\/\/\s*==UserScript==[\s\S]*?\/\/\s*==\/UserScript==\s*)/);
+            if (mHdr) {
+                headerPart = mHdr[1].trim() + '\n';
+                bodyPart = code.slice(mHdr.index + mHdr[0].length);
+            }
+
+            // Validasi sintaks source asli SEBELUM obfuscate agar error terdeteksi sejak awal
+            new Function(bodyPart);
+
+            if (mode === 'strip_multilayer') {
+                bodyPart = stripFullLineCommentsAman(bodyPart);
+            }
+
+            // Enkripsi Multi-Layer: UTF-8 -> RC4 Keystream Dinamis + Rolling XOR Salt -> Shuffled Chunked Base64
+            let utf8Bytes = new TextEncoder().encode(bodyPart);
+            let keyLen = 16;
+            let keyBytes = new Uint8Array(keyLen);
+            for (let i = 0; i < keyLen; i++) keyBytes[i] = Math.floor(Math.random() * 256);
+            let salt = 17 + Math.floor(Math.random() * 220);
+
+            // RC4 KSA
+            let S = new Uint8Array(256);
+            for (let i = 0; i < 256; i++) S[i] = i;
+            let j = 0;
+            for (let i = 0; i < 256; i++) {
+                j = (j + S[i] + keyBytes[i % keyLen]) & 255;
+                let tmp = S[i]; S[i] = S[j]; S[j] = tmp;
+            }
+            // RC4 PRGA + Rolling Salt XOR
+            let enc = new Uint8Array(utf8Bytes.length);
+            let a = 0, b = 0;
+            for (let idx = 0; idx < utf8Bytes.length; idx++) {
+                a = (a + 1) & 255;
+                b = (b + S[a]) & 255;
+                let tmp = S[a]; S[a] = S[b]; S[b] = tmp;
+                let kByte = S[(S[a] + S[b]) & 255];
+                enc[idx] = utf8Bytes[idx] ^ kByte ^ ((salt + idx) & 255);
+            }
+
+            let b64 = bytesToBase64Chunked(enc);
+            // Pecah jadi 12-18 potongan acak & acak urutannya agar tidak bisa dibaca berurutan
+            let numParts = Math.min(18, Math.max(8, Math.ceil(b64.length / 65000)));
+            let partSize = Math.ceil(b64.length / numParts);
+            let chunks = [];
+            for (let i = 0; i < b64.length; i += partSize) chunks.push(b64.slice(i, i + partSize));
+            let perm = chunks.map((_, idx) => idx);
+            for (let i = perm.length - 1; i > 0; i--) {
+                let r = Math.floor(Math.random() * (i + 1));
+                let t = perm[i]; perm[i] = perm[r]; perm[r] = t;
+            }
+            let shuffled = perm.map(p => chunks[p]);
+            let invOrder = new Array(perm.length);
+            perm.forEach((origIdx, shufIdx) => { invOrder[origIdx] = shufIdx; });
+
+            const rndId = () => '_0x' + Math.floor(0x100000 + Math.random() * 0x8fffff).toString(16);
+            let vArr = rndId(), vOrd = rndId(), vKey = rndId(), vSlt = rndId(), vFn = rndId();
+            let vStr = rndId(), vBin = rndId(), vBuf = rndId(), vS = rndId(), vI = rndId(), vJ = rndId(), vA = rndId(), vB = rndId(), vT = rndId(), vOut = rndId(), vDec = rndId();
+            let keyHexList = Array.from(keyBytes).map(x => '0x' + x.toString(16)).join(',');
+
+            let wrapper = `/*TM-OBF-V1*/(function(${vArr},${vOrd},${vKey},${vSlt}){'use strict';var ${vFn}=function(){for(var ${vStr}='',${vI}=0;${vI}<${vOrd}.length;${vI}++)${vStr}+=${vArr}[${vOrd}[${vI}]];var ${vBin}=atob(${vStr}),${vBuf}=new Uint8Array(${vBin}.length);for(var ${vI}=0;${vI}<${vBin}.length;${vI}++)${vBuf}[${vI}]=${vBin}.charCodeAt(${vI});var ${vS}=new Uint8Array(256);for(var ${vI}=0;${vI}<256;${vI}++)${vS}[${vI}]=${vI};for(var ${vI}=0,${vJ}=0;${vI}<256;${vI}++){${vJ}=(${vJ}+${vS}[${vI}]+${vKey}[${vI}%${vKey}.length])&255;var ${vT}=${vS}[${vI}];${vS}[${vI}]=${vS}[${vJ}];${vS}[${vJ}]=${vT};}var ${vOut}=new Uint8Array(${vBuf}.length);for(var ${vI}=0,${vA}=0,${vB}=0;${vI}<${vBuf}.length;${vI}++){${vA}=(${vA}+1)&255;${vB}=(${vB}+${vS}[${vA}])&255;var ${vT}=${vS}[${vA}];${vS}[${vA}]=${vS}[${vB}];${vS}[${vB}]=${vT};${vOut}[${vI}]=${vBuf}[${vI}]^${vS}[(${vS}[${vA}]+${vS}[${vB}])&255]^((${vSlt}+${vI})&255);}var ${vDec}=new TextDecoder('\x75\x74\x66\x2d\x38').decode(${vOut});(new Function(${vDec}))();};${vFn}();})(${JSON.stringify(shuffled)},${JSON.stringify(invOrder)},[${keyHexList}],${salt});`;
+
+            let finalObf = (keepHeader && headerPart ? headerPart : '') + wrapper;
+            // Verifikasi sintaks hasil obfuscate sebelum dipakai
+            new Function(finalObf);
+            let ms = Math.round(performance.now() - t0);
+            return {
+                code: finalObf,
+                alreadyObfuscated: false,
+                origBytes: new Blob([code]).size,
+                obfBytes: new Blob([finalObf]).size,
+                ms: ms
+            };
+        }
+
+        function terapkanUpdateOfflineLokalSaja() {
+            if (!apakahAdminAktif()) return;
+            let appKey = getOtaAppKeyFromTarget(window.tmSelectedGistFile);
+            if (!appKey) {
+                showToast("⚠️ Pilih target usber_remote.js atau aditya_remote.js dulu!", true);
+                return;
+            }
+            let rawCode = getRawEditorScriptContent();
+            if (!rawCode || rawCode.trim().length < 500) {
+                showToast("⚠️ Pilih file script .js atau tempel kodenya dulu!", true);
+                return;
+            }
+            try {
+                new Function(rawCode);
+            } catch(errSyn) {
+                showToast("❌ Sintaks JS error! Batal update offline: " + errSyn.message, true);
+                return;
+            }
+            let ver = ekstrakVersiDariScript(rawCode);
+            let verTs = Date.now();
+            tulisBridgeChunkOtaLokal(appKey, rawCode, {
+                version: ver,
+                verTs: verTs,
+                source: 'offline_local',
+                forceOffline: true
+            });
+            refreshStatusCacheOfflineScript();
+            let kb = (new Blob([rawCode]).size / 1024).toFixed(1);
+            let resBox = document.getElementById('gist_push_result');
+            if (resBox) {
+                resBox.style.display = 'block';
+                resBox.style.background = '#ecfdf5';
+                resBox.style.color = '#065f46';
+                resBox.style.border = '1px solid #6ee7b7';
+                resBox.innerHTML = `📱 <b>UPDATE OFFLINE BERHASIL!</b><br>Script <b>${appKey.toUpperCase()} v${ver}</b> (${kb} KB) sudah terpasang langsung ke memori aplikasi HP Anda.<br>Silakan pindah ke tab <b>${appKey === 'usber' ? 'UBMI' : 'Adityaical'}</b> &amp; klik <b>Segarkan</b> untuk mengetes. Jika sudah cocok, klik tombol ungu di atas untuk <b>Obfuscate + Kirim ke GitHub Gist</b>!`;
+            }
+            showToast(`📱 Offline ${appKey.toUpperCase()} v${ver} (${kb} KB) aktif di HP Anda!`);
+        }
+
+        function jalankanObfuscatePreviewSekarang() {
+            if (!apakahAdminAktif()) return;
+            let appKey = getOtaAppKeyFromTarget(window.tmSelectedGistFile);
+            if (!appKey) {
+                showToast("⚠️ Fitur Obfuscate khusus untuk file .js (UBMI / Aditya)!", true);
+                return;
+            }
+            let rawCode = getRawEditorScriptContent();
+            if (!rawCode || rawCode.trim().length < 200) {
+                showToast("⚠️ Isi script masih kosong! Pilih file .js dulu.", true);
+                return;
+            }
+            let obfSt = document.getElementById('obf_preview_status');
+            try {
+                let mode = document.getElementById('sel_obf_mode')?.value || 'multilayer';
+                let keepHeader = Boolean(document.getElementById('chk_obf_keep_header')?.checked);
+                let res = obfuscateScriptOtomatis(rawCode, { mode, keepHeader });
+                window.tmObfuscatedBuffer = res.code;
+                let kbOrig = (res.origBytes / 1024).toFixed(1);
+                let kbObf = (res.obfBytes / 1024).toFixed(1);
+                if (obfSt) {
+                    obfSt.style.display = 'block';
+                    obfSt.style.background = '#dcfce7';
+                    obfSt.style.color = '#166534';
+                    obfSt.style.border = '1px solid #86efac';
+                    obfSt.innerHTML = res.alreadyObfuscated
+                        ? `ℹ️ Script ini sudah dalam bentuk obfuscate (${kbObf} KB) — siap kirim ke Gist!`
+                        : `✅ <b>OBFUSCATE SUKSES (${res.ms} ms)!</b> Asli ${kbOrig} KB ➔ Terproteksi <b>${kbObf} KB</b> • Lolos Cek Sintaks JS!`;
+                }
+                showToast(`🔐 Obfuscate selesai dalam ${res.ms} ms (${kbObf} KB)!`);
+            } catch(err) {
+                if (obfSt) {
+                    obfSt.style.display = 'block';
+                    obfSt.style.background = '#fee2e2';
+                    obfSt.style.color = '#991b1b';
+                    obfSt.style.border = '1px solid #fca5a5';
+                    obfSt.innerHTML = `❌ Gagal Obfuscate (Cek Sintaks JS): ${err.message}`;
+                }
+                showToast("❌ Gagal Obfuscate: " + err.message, true);
+            }
+        }
+
+        function unduhScriptLokalCadangan(isObfuscated = false) {
+            let fname = window.tmSelectedGistFile || 'script.js';
+            let rawCode = getRawEditorScriptContent();
+            if (!rawCode || rawCode.trim().length < 20) {
+                showToast("⚠️ Belum ada isi script yang dimuat untuk diunduh!", true);
+                return;
+            }
+            let outCode = rawCode;
+            let outName = fname;
+            if (isObfuscated) {
+                try {
+                    if (!window.tmObfuscatedBuffer) {
+                        let mode = document.getElementById('sel_obf_mode')?.value || 'multilayer';
+                        let keepHeader = Boolean(document.getElementById('chk_obf_keep_header')?.checked);
+                        window.tmObfuscatedBuffer = obfuscateScriptOtomatis(rawCode, { mode, keepHeader }).code;
+                    }
+                    outCode = window.tmObfuscatedBuffer;
+                    outName = fname.replace(/\.js$/i, '_obf.js');
+                } catch(err) {
+                    showToast("❌ Gagal obfuscate sebelum unduh: " + err.message, true);
+                    return;
+                }
+            } else {
+                let ver = ekstrakVersiDariScript(rawCode).replace(/[^a-zA-Z0-9._-]/g, '_');
+                outName = fname.replace(/_remote\.js$/i, `_v${ver}_backup.js`);
+            }
+            try {
+                let blob = new Blob([outCode], { type: 'application/javascript;charset=utf-8' });
+                let url = URL.createObjectURL(blob);
+                let a = document.createElement('a');
+                a.href = url;
+                a.download = outName;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+                showToast(`⬇️ Mengunduh cadangan: ${outName}`);
+            } catch(e) {
+                showToast("⚠️ Unduhan diblokir WebView, coba gunakan browser Edge.", true);
+            }
+        }
+
         async function pushScriptKeGithubGist() {
             if (!apakahAdminAktif()) return;
             let tok = bacaTokenGistLokal();
@@ -6621,39 +7009,89 @@
             }
 
             let fname = window.tmSelectedGistFile;
-            let ed = document.getElementById('gist_script_editor');
-            let finalContent = window.tmGistFileBuffer !== null ? window.tmGistFileBuffer : (ed ? ed.value : '');
-            if (!finalContent || finalContent.trim().length < 5) {
+            let rawContent = getRawEditorScriptContent();
+            if (!rawContent || rawContent.trim().length < 5) {
                 showToast(`⚠️ Isi target masih kosong! Tempel script/HTML atau pilih file dulu.`, true);
                 return;
             }
 
-            let kb = (new Blob([finalContent]).size / 1024).toFixed(1);
+            let kbRaw = (new Blob([rawContent]).size / 1024).toFixed(1);
             let btn = document.getElementById('btn-push-gist-now');
             let resBox = document.getElementById('gist_push_result');
 
             if (fname === SELF_TARGET_KEY) {
-                await pushKalkulatorPati5SelfUpdate(finalContent, kb, tok, btn, resBox);
+                await pushKalkulatorPati5SelfUpdate(rawContent, kbRaw, tok, btn, resBox);
                 return;
             }
 
             if (fname.endsWith('.json')) {
-                try {
-                    JSON.parse(finalContent);
-                } catch(err) {
+                try { JSON.parse(rawContent); } catch(err) {
                     showToast("❌ Format JSON tidak valid! Periksa tanda koma/kurung dulu.", true);
                     return;
                 }
             }
 
-            if (!confirm(`🚀 Update file "${fname}" (${kb} KB) ke GitHub Gist sekarang?\nSemua perangkat teman akan otomatis mengambil script baru ini.`)) return;
+            let appKey = getOtaAppKeyFromTarget(fname);
+            let isJsTarget = Boolean(appKey);
+            let doOfflineFirst = isJsTarget && Boolean(document.getElementById('chk_pipe_offline_first')?.checked);
+            let doAutoObf = isJsTarget && Boolean(document.getElementById('chk_pipe_auto_obf')?.checked);
+            let doSyncOtaFb = isJsTarget && Boolean(document.getElementById('chk_pipe_sync_ota_fb')?.checked);
+            let verScript = isJsTarget ? ekstrakVersiDariScript(rawContent) : '';
 
-            if (btn) { btn.disabled = true; btn.innerText = `⏳ Mengunggah ${fname} (${kb} KB)...`; }
+            let stepSummary = isJsTarget
+                ? `\n\nAlur otomatis:\n${doOfflineFirst ? '1. ✅ Update Offline ke HP Anda dulu\n' : ''}${doAutoObf ? '2. 🔐 Obfuscate Otomatis (Multi-Layer)\n' : ''}3. 🚀 Unggah ke GitHub Gist (${fname})${doSyncOtaFb ? '\n4. ☁️ Tulis Commit & Versi ke Firebase config/ota_meta' : ''}`
+                : '';
+
+            if (!confirm(`🚀 Proses & kirim "${fname}" (${kbRaw} KB${verScript ? ' • v' + verScript : ''}) sekarang?${stepSummary}`)) return;
+
+            if (btn) { btn.disabled = true; btn.innerText = `⏳ Memproses ${fname}...`; }
             if (resBox) resBox.style.display = 'none';
 
             try {
+                let verTs = Date.now();
+                let logSteps = [];
+                let uploadContent = rawContent;
+                let wasObfuscated = false;
+
+                if (isJsTarget) {
+                    // Validasi sintaks JS asli sebelum apa pun!
+                    new Function(rawContent);
+
+                    // STEP 1: Update Offline dulu untuk aplikasi HP Admin
+                    if (doOfflineFirst) {
+                        if (btn) btn.innerText = `📱 1/4 Update Offline ke HP Anda...`;
+                        tulisBridgeChunkOtaLokal(appKey, rawContent, {
+                            version: verScript,
+                            verTs: verTs,
+                            source: 'offline_local',
+                            forceOffline: true
+                        });
+                        refreshStatusCacheOfflineScript();
+                        logSteps.push(`1. 📱 <b>Offline HP Anda:</b> Terpasang (${kbRaw} KB • v${verScript})`);
+                    }
+
+                    // STEP 2: Obfuscate Otomatis sebelum kirim ke GitHub Gist
+                    if (doAutoObf) {
+                        if (btn) btn.innerText = `🔐 2/4 Obfuscate Otomatis...`;
+                        await new Promise(r => setTimeout(r, 30));
+                        let mode = document.getElementById('sel_obf_mode')?.value || 'multilayer';
+                        let keepHeader = Boolean(document.getElementById('chk_obf_keep_header')?.checked);
+                        let obfRes = window.tmObfuscatedBuffer
+                            ? { code: window.tmObfuscatedBuffer, alreadyObfuscated: false, obfBytes: new Blob([window.tmObfuscatedBuffer]).size, ms: 0 }
+                            : obfuscateScriptOtomatis(rawContent, { mode, keepHeader });
+                        window.tmObfuscatedBuffer = obfRes.code;
+                        uploadContent = obfRes.code;
+                        wasObfuscated = true;
+                        let kbObf = (obfRes.obfBytes / 1024).toFixed(1);
+                        logSteps.push(`2. 🔐 <b>Obfuscate Otomatis:</b> Selesai (${kbObf} KB • lolos cek sintaks)`);
+                    }
+                }
+
+                // STEP 3: Kirim ke GitHub Gist
+                let kbUpload = (new Blob([uploadContent]).size / 1024).toFixed(1);
+                if (btn) btn.innerText = `🚀 3/4 Mengunggah ${fname} (${kbUpload} KB) ke Gist...`;
                 let payload = { files: {} };
-                payload.files[fname] = { content: finalContent };
+                payload.files[fname] = { content: uploadContent };
 
                 let r = await fetch(`https://api.github.com/gists/${GIST_TARGET_ID}`, {
                     method: 'PATCH',
@@ -6671,15 +7109,47 @@
                     throw new Error(msgErr + (r.status === 401 || r.status === 403 ? ' (Pastikan Token GitHub benar & punya izin gist!)' : ''));
                 }
 
+                let fileMetaRes = (j.files && j.files[fname]) ? j.files[fname] : {};
+                let commitSha = (Array.isArray(j.history) && j.history[0] && j.history[0].version) ? j.history[0].version : '';
+                let rawCommitUrl = fileMetaRes.raw_url || `https://gist.githubusercontent.com/faisalbolenk/${GIST_TARGET_ID}/raw/${commitSha ? commitSha + '/' : ''}${fname}`;
                 let jamStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                logSteps.push(`3. 🚀 <b>GitHub Gist:</b> Terkirim pukul <b>${jamStr}</b> (${kbUpload} KB${commitSha ? ' • commit <code>' + commitSha.slice(0, 7) + '</code>' : ''})`);
+
+                // STEP 4: Tulis Alamat Commit + Nomor Versi ke Firebase config/ota_meta/{usber|aditya}
+                if (isJsTarget && doSyncOtaFb) {
+                    if (btn) btn.innerText = `☁️ 4/4 Menulis Firebase config/ota_meta...`;
+                    try {
+                        let otaMetaPayload = {
+                            app: appKey,
+                            fileName: fname,
+                            version: verScript || 'OTA',
+                            verTs: verTs,
+                            commitSha: commitSha,
+                            rawUrl: rawCommitUrl,
+                            sizeKb: Number(kbUpload),
+                            obfuscated: wasObfuscated,
+                            updatedAt: getTodayString() + ' ' + jamStr,
+                            updatedBy: USER_ID || 'adminpati5'
+                        };
+                        await database.ref(`KalkulatorPati5/config/ota_meta/${appKey}`).set(otaMetaPayload);
+                        logSteps.push(`4. ☁️ <b>Firebase OTA:</b> <code>config/ota_meta/${appKey}</code> diperbarui (v${verScript})`);
+                    } catch(errFb) {
+                        logSteps.push(`4. ⚠️ <b>Firebase OTA gagal ditulis:</b> ${errFb.message}`);
+                    }
+                }
+
                 if (resBox) {
                     resBox.style.display = 'block';
                     resBox.style.background = '#dcfce7';
                     resBox.style.color = '#166534';
                     resBox.style.border = '1px solid #86efac';
-                    resBox.innerHTML = `✅ BERHASIL! <b>${fname}</b> (${kb} KB) sudah terupdate di GitHub Gist pada pukul <b>${jamStr}</b>.<br>Perangkat teman langsung menerima versi terbaru saat membuka/segarkan aplikasi!`;
+                    resBox.innerHTML = `✅ <b>SELESAI SEMUA TAHAP!</b><br><div style="margin-top:4px; line-height:1.5;">${logSteps.join('<br>')}</div>` +
+                        (isJsTarget ? `<div style="display:flex; gap:5px; margin-top:7px;">
+                            <button type="button" onclick="unduhScriptLokalCadangan(false)" style="flex:1; padding:6px; background:#fff; color:#1e293b; border:1px solid #86efac; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">⬇️ Cadangan .js Asli</button>
+                            <button type="button" onclick="unduhScriptLokalCadangan(true)" style="flex:1; padding:6px; background:#059669; color:#fff; border:none; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">⬇️ Cadangan .js Obfuscate</button>
+                        </div>` : '');
                 }
-                showToast(`🚀 ${fname} berhasil diupdate ke GitHub Gist!`);
+                showToast(`🚀 ${fname} berhasil di-update (Offline + Obfuscate + Gist + OTA)!`);
                 cekStatusGistAdmin(false);
             } catch (err) {
                 if (resBox) {
@@ -6687,11 +7157,14 @@
                     resBox.style.background = '#fee2e2';
                     resBox.style.color = '#991b1b';
                     resBox.style.border = '1px solid #fca5a5';
-                    resBox.innerHTML = `❌ Gagal mengupdate Gist: ${err.message}`;
+                    resBox.innerHTML = `❌ Gagal proses update: ${err.message}`;
                 }
-                showToast("❌ Gagal Push Gist!", true);
+                showToast("❌ Gagal Update Script!", true);
             } finally {
-                if (btn) { btn.disabled = false; btn.innerText = "🚀 UPDATE SCRIPT KE GITHUB GIST SEKARANG"; }
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = isJsTarget ? "🚀 UPDATE OFFLINE ➔ OBFUSCATE ➔ KIRIM GIST + OTA" : "🚀 UPDATE FILE KE GITHUB GIST SEKARANG";
+                }
             }
         }
 
