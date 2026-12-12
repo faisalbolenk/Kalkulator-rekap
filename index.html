@@ -1102,8 +1102,8 @@
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; flex-shrink:0;">
-                    <button type="button" id="btn-tab-izin-ubmi" onclick="pindahAppIzinFitur('UBMI')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#2563eb; color:#fff;">🏢 Fitur UBMI (27)</button>
-                    <button type="button" id="btn-tab-izin-aditya" onclick="pindahAppIzinFitur('ADITYA')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#e2e8f0; color:#334155;">🌐 Fitur Aditya (23)</button>
+                    <button type="button" id="btn-tab-izin-ubmi" onclick="pindahAppIzinFitur('UBMI')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#2563eb; color:#fff;">🏢 Fitur UBMI (33)</button>
+                    <button type="button" id="btn-tab-izin-aditya" onclick="pindahAppIzinFitur('ADITYA')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#e2e8f0; color:#334155;">🌐 Fitur Aditya (28)</button>
                 </div>
 
                 <div id="preset-izin-fitur-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:5px; flex-shrink:0;"></div>
@@ -4874,13 +4874,13 @@
             });
         }
 
-        // SEMUA FITUR UBMI (23 Standar Member Default ON + 4 Khusus Admin Default OFF untuk Member)
+        // SEMUA FITUR UBMI (30 Standar Member Default ON + 3 Khusus Admin Default OFF untuk Member)
         const DAFTAR_FITUR_UBMI = [
             { key: 'editRincian', label: '✏️ Simulasi Rincian & Edit Tgl/Sisa' },
             { key: 'shortcut', label: '⚡ Tombol Cepat Angsuran (Hijau/Biru)' },
             { key: 'masterZero', label: '🔴 Tombol Master A(0)➔0' },
             { key: 'murniBadge', label: '🎯 Angka Murni & Warna Indikator' },
-            { key: 'tfWidget', label: '🏦 Mesin Hitung & Stempel TF' },
+            { key: 'tfWidget', label: '🏦 Mesin Hitung, Daftar & Edit TF' },
             { key: 'lipatFilter', label: '🔼 Lipat/Buka Kotak Filter Atas' },
             { key: 'sembunyikanTglBawaan', label: '📅 Sembunyikan Tgl Bawaan UBMI' },
             { key: 'filterPlKasir', label: '🎯 Filter Bisa PL & Info Kunci Kasir' },
@@ -4896,18 +4896,23 @@
             { key: 'autoLunasDrop', label: '🎉 Auto-Lunas Pinjaman Lama Saat Drop' },
             { key: 'hitung', label: '🧮 Tombol Hitung Bln & Kirim Saldo' },
             { key: 'tarikdata', label: '📥 Tombol Tarik Data Kalkulator' },
-            { key: 'bukuStortingStoran', label: '📊 Data Statistik & Kwitansi (Buku Storting)' },
+            { key: 'bukuStortingStoran', label: '📊 Data Statistik, WA & Kwitansi (Buku Storting)' },
             { key: 'bgSyncRekap', label: '⚡ Sinkron Latar Belakang Rekap & Saldo' },
             { key: 'autoLoginKeep', label: '🔑 Auto-Login & Jaga Sesi Anti-Logout' },
             { key: 'ktp', label: '📸 Tombol KTP Lens' },
+            { key: 'noAnggotaBtn', label: '🏷️ Tombol #No Anggota & Urutan Baris' },
+            { key: 'tampilJmlAngsAsli', label: '🔢 Tampilkan Jml Angsuran Asli di Kolom Pinj' },
+            { key: 'bukaSensorNik', label: '🔓 Buka Sensor Kantor/Klp di Riwayat NIK' },
+            { key: 'accAngsuran', label: '📋 Tombol ACC & Drop/Gagal di Angsuran' },
+            { key: 'quickDateBar', label: '📅 Bar Tanggal & Aksi 1 Baris Atas' },
+            { key: 'tampilanKustom', label: '🎨 Background Galeri & Alias Nama Nasabah' },
             // --- KHUSUS ADMIN (DEFAULT OFF UNTUK SEMUA MEMBER, BISA DIIZINKAN KE MEMBER TERTENTU) ---
             { key: 'dataCrashBtn', label: '👑 Database & Monitor Crash', adminOnly: true, defaultOff: true },
-            { key: 'aiAssistant', label: '👑 Asisten AI (Gemini)', adminOnly: true, defaultOff: true },
             { key: 'sniper', label: '👑 Tombol Sniper HTML UBMI', adminOnly: true, defaultOff: true },
             { key: 'devLog', label: '👑 Rekam Log Sistem (BlackBox)', adminOnly: true, defaultOff: true }
         ];
 
-        // SEMUA FITUR ADITYA (17 Standar Member Default ON + 6 Khusus Admin Default OFF untuk Member)
+        // SEMUA FITUR ADITYA (22 Standar Member Default ON + 6 Khusus Admin Default OFF untuk Member)
         const DAFTAR_FITUR_ADITYA = [
             { key: 'quickbarAtas', label: '🚀 Bar 5 Pintasan Cepat Atas' },
             { key: 'autoLogin', label: '🔑 Auto Fill Login & Sandi Tabungan' },
@@ -4926,6 +4931,11 @@
             { key: 'bukaMenuRahasia', label: '💬 Buka Menu Rahasia (Chat/Helpdesk/Notes)' },
             { key: 'sembunyikanWarning', label: '🚫 Blokir Pop-up Koneksi Lemah' },
             { key: 'salinNik', label: '🔍 Info Lengkap & Tombol Cari NIK' },
+            { key: 'presetNominalDrop', label: '💰 Tombol Preset Nominal Pinjaman (300rb-2,5jt)' },
+            { key: 'kalenderHk', label: '📅 Widget Kalender Hari Kerja (Kalkulasi)' },
+            { key: 'filterCepatTunai', label: '⚡ Filter Cepat KLP 05 (Tunai Mantri)' },
+            { key: 'radarNikLintasKlp', label: '🔎 Radar Cek NIK Lintas Kelompok (Form Drop)' },
+            { key: 'tampilanKustomAditya', label: '🎨 Background Galeri & Kotak Biru Dashboard' },
             // --- KHUSUS ADMIN (DEFAULT OFF UNTUK SEMUA MEMBER, BISA DIIZINKAN KE MEMBER TERTENTU) ---
             { key: 'unlockGpsFoto', label: '👑 Saklar Kamera vs Galeri', adminOnly: true, defaultOff: true },
             { key: 'gpsLockPanel', label: '👑 Panel Kunci GPS & Titik Kantor', adminOnly: true, defaultOff: true },
