@@ -1274,10 +1274,8 @@
                 });
             };
             hapusSniperDom();
-            setInterval(hapusSniperDom, 1500);
-            try {
-                new MutationObserver(hapusSniperDom).observe(document.documentElement, { childList: true, subtree: true });
-            } catch(e) {}
+            document.addEventListener('DOMContentLoaded', hapusSniperDom, { once: true });
+            window.addEventListener('load', () => { hapusSniperDom(); setTimeout(hapusSniperDom, 800); }, { once: true });
         })();
 
         // =====================================================
@@ -3087,18 +3085,23 @@
             }, 800);
         }
 
-        function simpanTabel() {
+        let tmDebounceSimpanLokalTimer = null;
+        let tmPendingSimpanKalk = false;
+        let tmPendingSimpanTabel = false;
+        let tmPendingRumusSyncPayload = null;
+
+        function simpanTabelSekarang() {
             if (!document.getElementById('body-tabel')) return;
-            let dataTabel = {}; 
-            let parts = selectedBulanTahun.split('-'); let tahun = parseInt(parts[0]); let bulan = parseInt(parts[1]) - 1; 
+            let dataTabel = {};
+            let parts = selectedBulanTahun.split('-'); let tahun = parseInt(parts[0]); let bulan = parseInt(parts[1]) - 1;
             let jmlHari = new Date(tahun, bulan + 1, 0).getDate();
             let prefiks = ['t_d_', 't_jd_', 't_s_', 't_js_', 't_si_', 't_ac_', 't_jc_', 't_sc_', 't_pc_', 't_am_', 't_jm_', 't_sm_', 't_pm_', 't_al_', 't_jl_', 't_sl_', 'tt_pengajuan_', 'tt_gagalkan_'];
             for(let i=1; i<=jmlHari; i++) { for(let p of prefiks) { let id = p + i; let el = document.getElementById(id); if(el && el.value) dataTabel[id] = el.value; } }
-            localStorage.setItem(USER_ID + '_Tabel_' + selectedBulanTahun, JSON.stringify(dataTabel)); 
-            triggerSimpanCloud(); 
+            localStorage.setItem(USER_ID + '_Tabel_' + selectedBulanTahun, JSON.stringify(dataTabel));
+            triggerSimpanCloud();
         }
 
-        function simpanKalkulator() {
+        function simpanKalkulatorSekarang() {
             let dataObj = {};
             semuaIds.forEach(id => {
                 let el = document.getElementById(id);
@@ -3109,6 +3112,34 @@
             simpanJembatanApk('adminpati5_Mini', payloadStr);
             triggerSimpanCloud();
         }
+
+        function flushSimpanLokalSekarang() {
+            clearTimeout(tmDebounceSimpanLokalTimer);
+            tmDebounceSimpanLokalTimer = null;
+            if (tmPendingRumusSyncPayload) {
+                try {
+                    simpanJembatanApk('tm_rumus_murni_sync', JSON.stringify(tmPendingRumusSyncPayload));
+                    simpanJembatanApk('tm_bridge_rev', String(Date.now()));
+                } catch(e) {}
+                tmPendingRumusSyncPayload = null;
+            }
+            if (tmPendingSimpanKalk) { tmPendingSimpanKalk = false; simpanKalkulatorSekarang(); }
+            if (tmPendingSimpanTabel) { tmPendingSimpanTabel = false; simpanTabelSekarang(); }
+        }
+
+        function jadwalkanSimpanLokalRingan(saveKalk, saveTabel, rumusPayload = null) {
+            if (saveKalk) tmPendingSimpanKalk = true;
+            if (saveTabel) tmPendingSimpanTabel = true;
+            if (rumusPayload) tmPendingRumusSyncPayload = rumusPayload;
+            clearTimeout(tmDebounceSimpanLokalTimer);
+            tmDebounceSimpanLokalTimer = setTimeout(flushSimpanLokalSekarang, 350);
+        }
+
+        window.addEventListener('pagehide', flushSimpanLokalSekarang);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) flushSimpanLokalSekarang(); });
+
+        function simpanTabel() { jadwalkanSimpanLokalRingan(false, true); }
+        function simpanKalkulator() { jadwalkanSimpanLokalRingan(true, false); }
 
         // =====================================================
         // MESIN SU MANUAL & HITUNG PECAHAN UANG FISIK (FITUR #1)
@@ -3458,9 +3489,10 @@
                     let tandaMurni = hasilMurni <= 0 ? "" : "+"; 
                     elDetailMurni.innerHTML = `${formatAngka(storting)} - ${formatAngka(targetHariIni)} - ${formatAngka(drop26)} = <span style="color:${hasilMurni <= 0 ? '#dc3545' : '#28a745'}; font-weight:bold;">${tandaMurni}${formatAngka(hasilMurni)}</span>`;
                 }
+                let rumusSyncObj = null;
                 try {
                     let allTargetsSync = [1, 2, 3, 4, 5, 6].map(d => getNum('tm_' + d));
-                    simpanJembatanApk('tm_rumus_murni_sync', JSON.stringify({
+                    rumusSyncObj = {
                         timestamp: Date.now(),
                         tanggal: getTodayString(),
                         dayOfWeek: dayOfWeek,
@@ -3470,13 +3502,13 @@
                         drop26: drop26,
                         storting: storting,
                         hasilMurni: hasilMurni
-                    }));
+                    };
                 } catch(e) {}
 
                 setTabel('t_d_', d1); setTabel('t_jd_', JmlDrop); setTabel('t_s_', s1); setTabel('t_js_', JmlStort); setTabel('t_si_', sirk);
-                propagasiSaldoTabel(); kalkulasiTabelTarget(); 
+                propagasiSaldoTabel(); kalkulasiTabelTarget();
 
-                if(isAppReady) { simpanKalkulator(); simpanTabel(); }
+                if(isAppReady) { jadwalkanSimpanLokalRingan(true, true, rumusSyncObj); }
             } catch (error) { console.error("Error kalkulasi:", error); }
         }
 
@@ -5365,10 +5397,21 @@
 
             // POLLING PINTAR ANTI-LAG: Cek perubahan string mentah dulu tanpa JSON.parse berulang-ulang!
             window.lastRawSyncSignature = '';
+            window.lastSeenBridgeRevCalc = '';
+            window.lastDeepPollCalcTs = 0;
             updateTombolModeSinkronUI();
-            const pantauPerubahanLintasTabOtomatis = () => {
+            const pantauPerubahanLintasTabOtomatis = (forceDeep = false) => {
                 if (document.hidden || !isAutoSyncCalcEnabled()) return;
                 try {
+                    // Cek 1 stempel ringan (8 byte) dulu — 90% lebih hemat JNI Android!
+                    let nowTs = Date.now();
+                    let curRev = bacaJembatanApk('tm_bridge_rev', '');
+                    if (!forceDeep && curRev && curRev === window.lastSeenBridgeRevCalc && (nowTs - window.lastDeepPollCalcTs < 8000)) {
+                        return;
+                    }
+                    window.lastSeenBridgeRevCalc = curRev;
+                    window.lastDeepPollCalcTs = nowTs;
+
                     let rawTargets = bacaJembatanApk('tm_sync_targets', '');
                     let rawRekapAditya = bacaJembatanApk('tm_sync_rekap', '');
                     if (rawTargets || rawRekapAditya) {
@@ -5393,15 +5436,15 @@
                 } catch(e) {}
             };
 
-            setInterval(pantauPerubahanLintasTabOtomatis, 1500);
+            setInterval(() => pantauPerubahanLintasTabOtomatis(false), 2000);
             window.addEventListener('focus', () => {
                 window.lastRawSyncSignature = '';
-                pantauPerubahanLintasTabOtomatis();
+                pantauPerubahanLintasTabOtomatis(true);
             });
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) {
                     window.lastRawSyncSignature = '';
-                    pantauPerubahanLintasTabOtomatis();
+                    pantauPerubahanLintasTabOtomatis(true);
                 }
             });
             
