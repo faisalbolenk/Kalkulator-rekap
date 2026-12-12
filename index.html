@@ -1214,8 +1214,8 @@
                 </div>
                 <div style="display:grid; grid-template-columns:1.35fr 1fr; gap:5px; align-items:center; margin-bottom:6px;">
                     <select id="sel_obf_mode" style="padding:5px 6px; border:1px solid #c4b5fd; border-radius:6px; font-size:10.5px; font-weight:700; color:#4c1d95; background:#fff;">
-                        <option value="multilayer">⚡ Multi-Layer RC4+XOR (Anti-Lag 1MB+)</option>
-                        <option value="strip_multilayer">🛡️ Hapus Komentar + Multi-Layer RC4+XOR</option>
+                        <option value="strip_multilayer">🛡️ Proteksi Penuh (Domain Lock + RC4+XOR + Hapus Komentar)</option>
+                        <option value="multilayer">⚡ Cepat (Domain Lock + Multi-Layer RC4+XOR)</option>
                     </select>
                     <label style="display:flex; align-items:center; gap:4px; font-size:10px; font-weight:700; color:#475569; cursor:pointer;">
                         <input type="checkbox" id="chk_obf_keep_header" checked style="width:14px; height:14px; flex:none;">
@@ -1417,13 +1417,19 @@
             return lv !== null ? lv : defVal;
         }
         function simpanJembatanApk(key, val) {
+            let sVal = String(val === undefined || val === null ? '' : val);
             try {
                 if (window.AndroidTM && typeof window.AndroidTM.setValue === 'function') {
-                    window.AndroidTM.setValue(key, String(val));
+                    window.AndroidTM.setValue(key, sVal);
                 }
             } catch(e) {}
-            localStorage.setItem(key, String(val));
+            try {
+                if (sVal === '') localStorage.removeItem(key);
+                else localStorage.setItem(key, sVal);
+            } catch(e) {}
         }
+        function bacaMemoriLintasWebView(key, defVal = "") { return bacaJembatanApk(key, defVal); }
+        function tulisMemoriLintasWebView(key, val) { return simpanJembatanApk(key, val); }
 
         let isAppReady = false; 
         let USER_ID = null;
@@ -6672,7 +6678,7 @@
         }
 
         // =====================================================
-        // MESIN UPDATE OFFLINE APK + OBFUSCATOR OTOMATIS MULTI-LAYER + OTA FIREBASE
+        // MESIN UPDATE OFFLINE APK + OBFUSCATOR OTOMATIS MULTI-LAYER V2 (DOMAIN LOCK) + OTA FIREBASE
         // =====================================================
         window.tmObfuscatedBuffer = null;
 
@@ -6701,33 +6707,43 @@
         function tulisBridgeChunkOtaLokal(appKey, code, metaObj) {
             const prefix = 'tm_ota_' + appKey + '_v1';
             const CHUNK = 60000;
+            const hasApkBridge = Boolean(window.AndroidTM && typeof window.AndroidTM.setValue === 'function');
             let prevCnt = 0;
             try {
-                let prevRaw = bacaMemoriLintasWebView(prefix + '_meta') || localStorage.getItem(prefix + '_meta') || '';
+                let prevRaw = bacaJembatanApk(prefix + '_meta', '');
                 if (prevRaw && prevRaw.startsWith('{')) prevCnt = parseInt(JSON.parse(prevRaw).chunks || 0, 10) || 0;
             } catch(e) {}
 
             let cnt = Math.ceil(code.length / CHUNK);
             for (let i = 0; i < cnt; i++) {
                 let part = code.slice(i * CHUNK, (i + 1) * CHUNK);
-                tulisMemoriLintasWebView(prefix + '_c' + i, part);
-                try { localStorage.setItem(prefix + '_c' + i, part); } catch(e) {}
+                if (hasApkBridge) {
+                    try { window.AndroidTM.setValue(prefix + '_c' + i, part); } catch(e) {}
+                } else {
+                    try { localStorage.setItem(prefix + '_c' + i, part); } catch(e) {}
+                }
             }
             for (let j = cnt; j < prevCnt; j++) {
-                tulisMemoriLintasWebView(prefix + '_c' + j, '');
+                if (hasApkBridge) {
+                    try { window.AndroidTM.setValue(prefix + '_c' + j, ''); } catch(e) {}
+                }
                 try { localStorage.removeItem(prefix + '_c' + j); } catch(e) {}
             }
-            let finalMeta = Object.assign({}, metaObj || {}, { chunks: cnt, len: code.length, savedAt: Date.now() });
+            let finalMeta = Object.assign({}, metaObj || {}, {
+                chunks: cnt,
+                len: code.length,
+                savedAt: Date.now(),
+                viaApkBridge: hasApkBridge
+            });
             let metaStr = JSON.stringify(finalMeta);
-            tulisMemoriLintasWebView(prefix + '_meta', metaStr);
-            try { localStorage.setItem(prefix + '_meta', metaStr); } catch(e) {}
+            simpanJembatanApk(prefix + '_meta', metaStr);
             return finalMeta;
         }
 
         function bacaMetaOtaLokal(appKey) {
             const prefix = 'tm_ota_' + appKey + '_v1';
             try {
-                let raw = bacaMemoriLintasWebView(prefix + '_meta') || localStorage.getItem(prefix + '_meta') || '';
+                let raw = bacaJembatanApk(prefix + '_meta', '');
                 if (raw && raw.startsWith('{')) return JSON.parse(raw);
             } catch(e) {}
             return null;
@@ -6759,17 +6775,15 @@
             let meta = bacaMetaOtaLokal(appKey);
             let cnt = meta ? (parseInt(meta.chunks || 0, 10) || 0) : 25;
             for (let i = 0; i < Math.max(cnt, 25); i++) {
-                tulisMemoriLintasWebView(prefix + '_c' + i, '');
-                try { localStorage.removeItem(prefix + '_c' + i); } catch(e) {}
+                simpanJembatanApk(prefix + '_c' + i, '');
             }
-            tulisMemoriLintasWebView(prefix + '_meta', '');
-            try { localStorage.removeItem(prefix + '_meta'); } catch(e) {}
+            simpanJembatanApk(prefix + '_meta', '');
             refreshStatusCacheOfflineScript();
             showToast(`↩️ Cache offline ${appKey.toUpperCase()} direset ke bawaan APK.`);
         }
 
         function stripFullLineCommentsAman(src) {
-            // Hanya hapus baris yang 100% komentar (// ...) & baris kosong berlebih agar 0% merusak string/regex/URL!
+            // Hanya hapus baris yang 100% komentar (// ...) & baris kosong agar 0% merusak string/regex/URL!
             return String(src || '')
                 .split(/\r?\n/)
                 .filter(line => {
@@ -6792,12 +6806,13 @@
 
         function obfuscateScriptOtomatis(rawCode, opts = {}) {
             let code = String(rawCode || '');
-            if (code.includes('/*TM-OBF-V1*/')) {
+            if (code.includes('/*TM-OBF-V1*/') || code.includes('/*TM-OBF-V2*/')) {
                 return { code: code, alreadyObfuscated: true, origBytes: new Blob([code]).size, obfBytes: new Blob([code]).size, ms: 0 };
             }
             let t0 = performance.now();
             let keepHeader = opts.keepHeader !== false;
-            let mode = opts.mode || 'multilayer';
+            let mode = opts.mode || 'strip_multilayer';
+            let targetApp = opts.appKey || getOtaAppKeyFromTarget(window.tmSelectedGistFile) || '';
 
             // Pisahkan header Tampermonkey (// ==UserScript== ... // ==/UserScript==) bila ada
             let headerPart = '';
@@ -6815,19 +6830,35 @@
                 bodyPart = stripFullLineCommentsAman(bodyPart);
             }
 
-            // Enkripsi Multi-Layer: UTF-8 -> RC4 Keystream Dinamis + Rolling XOR Salt -> Shuffled Chunked Base64
+            // Daftar domain izin + kunci terikat domain (Domain-Bound Key untuk UBMI)
+            let allowedDomains = targetApp === 'usber'
+                ? ['usberdigital.com']
+                : (targetApp === 'aditya' ? ['adityaical.com', 'usberdigital.com', 'faisalbolenk.github.io'] : []);
+            let bindDomainStr = (targetApp === 'usber') ? 'usberdigital.com' : '';
+
+            // Enkripsi Multi-Layer V2: UTF-8 -> RC4 Keystream Dinamis (Masked + Domain-Bound) + Rolling XOR Salt -> Shuffled Chunked Base64
             let utf8Bytes = new TextEncoder().encode(bodyPart);
             let keyLen = 16;
-            let keyBytes = new Uint8Array(keyLen);
-            for (let i = 0; i < keyLen; i++) keyBytes[i] = Math.floor(Math.random() * 256);
+            let baseKey = new Uint8Array(keyLen);
+            for (let i = 0; i < keyLen; i++) baseKey[i] = Math.floor(Math.random() * 256);
+            let keyMask = 33 + Math.floor(Math.random() * 200);
             let salt = 17 + Math.floor(Math.random() * 220);
+
+            // Hitung kunci efektif (jika UBMI, ikat langsung ke karakter domain "usberdigital.com")
+            let effKey = new Uint8Array(keyLen);
+            for (let i = 0; i < keyLen; i++) {
+                let dByte = bindDomainStr ? bindDomainStr.charCodeAt(i % bindDomainStr.length) : 0;
+                effKey[i] = (baseKey[i] ^ dByte) & 255;
+            }
+            let maskedKey = new Uint8Array(keyLen);
+            for (let i = 0; i < keyLen; i++) maskedKey[i] = (baseKey[i] ^ keyMask ^ ((i * 13) & 255)) & 255;
 
             // RC4 KSA
             let S = new Uint8Array(256);
             for (let i = 0; i < 256; i++) S[i] = i;
             let j = 0;
             for (let i = 0; i < 256; i++) {
-                j = (j + S[i] + keyBytes[i % keyLen]) & 255;
+                j = (j + S[i] + effKey[i % keyLen]) & 255;
                 let tmp = S[i]; S[i] = S[j]; S[j] = tmp;
             }
             // RC4 PRGA + Rolling Salt XOR
@@ -6842,8 +6873,8 @@
             }
 
             let b64 = bytesToBase64Chunked(enc);
-            // Pecah jadi 12-18 potongan acak & acak urutannya agar tidak bisa dibaca berurutan
-            let numParts = Math.min(18, Math.max(8, Math.ceil(b64.length / 65000)));
+            // Pecah jadi 10-18 potongan & acak urutannya agar tidak bisa dibaca berurutan
+            let numParts = Math.min(18, Math.max(10, Math.ceil(b64.length / 60000)));
             let partSize = Math.ceil(b64.length / numParts);
             let chunks = [];
             for (let i = 0; i < b64.length; i += partSize) chunks.push(b64.slice(i, i + partSize));
@@ -6857,11 +6888,23 @@
             perm.forEach((origIdx, shufIdx) => { invOrder[origIdx] = shufIdx; });
 
             const rndId = () => '_0x' + Math.floor(0x100000 + Math.random() * 0x8fffff).toString(16);
-            let vArr = rndId(), vOrd = rndId(), vKey = rndId(), vSlt = rndId(), vFn = rndId();
+            let vArr = rndId(), vOrd = rndId(), vKey = rndId(), vSlt = rndId(), vMsk = rndId(), vDom = rndId(), vFn = rndId();
+            let vH = rndId(), vOk = rndId(), vDs = rndId(), vDk = rndId(), vRk = rndId();
             let vStr = rndId(), vBin = rndId(), vBuf = rndId(), vS = rndId(), vI = rndId(), vJ = rndId(), vA = rndId(), vB = rndId(), vT = rndId(), vOut = rndId(), vDec = rndId();
-            let keyHexList = Array.from(keyBytes).map(x => '0x' + x.toString(16)).join(',');
 
-            let wrapper = `/*TM-OBF-V1*/(function(${vArr},${vOrd},${vKey},${vSlt}){'use strict';var ${vFn}=function(){for(var ${vStr}='',${vI}=0;${vI}<${vOrd}.length;${vI}++)${vStr}+=${vArr}[${vOrd}[${vI}]];var ${vBin}=atob(${vStr}),${vBuf}=new Uint8Array(${vBin}.length);for(var ${vI}=0;${vI}<${vBin}.length;${vI}++)${vBuf}[${vI}]=${vBin}.charCodeAt(${vI});var ${vS}=new Uint8Array(256);for(var ${vI}=0;${vI}<256;${vI}++)${vS}[${vI}]=${vI};for(var ${vI}=0,${vJ}=0;${vI}<256;${vI}++){${vJ}=(${vJ}+${vS}[${vI}]+${vKey}[${vI}%${vKey}.length])&255;var ${vT}=${vS}[${vI}];${vS}[${vI}]=${vS}[${vJ}];${vS}[${vJ}]=${vT};}var ${vOut}=new Uint8Array(${vBuf}.length);for(var ${vI}=0,${vA}=0,${vB}=0;${vI}<${vBuf}.length;${vI}++){${vA}=(${vA}+1)&255;${vB}=(${vB}+${vS}[${vA}])&255;var ${vT}=${vS}[${vA}];${vS}[${vA}]=${vS}[${vB}];${vS}[${vB}]=${vT};${vOut}[${vI}]=${vBuf}[${vI}]^${vS}[(${vS}[${vA}]+${vS}[${vB}])&255]^((${vSlt}+${vI})&255);}var ${vDec}=new TextDecoder('\x75\x74\x66\x2d\x38').decode(${vOut});(new Function(${vDec}))();};${vFn}();})(${JSON.stringify(shuffled)},${JSON.stringify(invOrder)},[${keyHexList}],${salt});`;
+            let keyHexList = Array.from(maskedKey).map(x => '0x' + x.toString(16)).join(',');
+            let domEncArr = allowedDomains.map(dm => Array.from(dm).map(ch => ch.charCodeAt(0) ^ keyMask));
+
+            // Domain Guard + Domain-Bound Key Derivation (0% plaintext domain/URL di dalam file Gist!)
+            let domainGuardCode = allowedDomains.length > 0
+                ? `var ${vH}=(typeof location!=='undefined'&&location.hostname?location.hostname:'').toLowerCase(),${vOk}=false,${vDk}='';for(var ${vI}=0;${vI}<${vDom}.length;${vI}++){var ${vDs}='';for(var ${vJ}=0;${vJ}<${vDom}[${vI}].length;${vJ}++)${vDs}+=String.fromCharCode(${vDom}[${vI}][${vJ}]^${vMsk});if(${vH}===${vDs}||${vH}.slice(-(${vDs}.length+1))==='.'+${vDs}){${vOk}=true;${vDk}=${vDs};break;}}if(!${vOk})return;`
+                : `var ${vDk}='';`;
+
+            let keyUnmaskCode = bindDomainStr
+                ? `var ${vRk}=new Uint8Array(${vKey}.length);for(var ${vI}=0;${vI}<${vKey}.length;${vI}++)${vRk}[${vI}]=((${vKey}[${vI}]^${vMsk}^((${vI}*13)&255))^${vDk}.charCodeAt(${vI}%${vDk}.length))&255;`
+                : `var ${vRk}=new Uint8Array(${vKey}.length);for(var ${vI}=0;${vI}<${vKey}.length;${vI}++)${vRk}[${vI}]=(${vKey}[${vI}]^${vMsk}^((${vI}*13)&255))&255;`;
+
+            let wrapper = `/*TM-OBF-V2*/(function(${vArr},${vOrd},${vKey},${vSlt},${vMsk},${vDom}){'use strict';var ${vFn}=function(){${domainGuardCode}${keyUnmaskCode}for(var ${vStr}='',${vI}=0;${vI}<${vOrd}.length;${vI}++)${vStr}+=${vArr}[${vOrd}[${vI}]];var ${vBin}=atob(${vStr}),${vBuf}=new Uint8Array(${vBin}.length);for(var ${vI}=0;${vI}<${vBin}.length;${vI}++)${vBuf}[${vI}]=${vBin}.charCodeAt(${vI});var ${vS}=new Uint8Array(256);for(var ${vI}=0;${vI}<256;${vI}++)${vS}[${vI}]=${vI};for(var ${vI}=0,${vJ}=0;${vI}<256;${vI}++){${vJ}=(${vJ}+${vS}[${vI}]+${vRk}[${vI}%${vRk}.length])&255;var ${vT}=${vS}[${vI}];${vS}[${vI}]=${vS}[${vJ}];${vS}[${vJ}]=${vT};}var ${vOut}=new Uint8Array(${vBuf}.length);for(var ${vI}=0,${vA}=0,${vB}=0;${vI}<${vBuf}.length;${vI}++){${vA}=(${vA}+1)&255;${vB}=(${vB}+${vS}[${vA}])&255;var ${vT}=${vS}[${vA}];${vS}[${vA}]=${vS}[${vB}];${vS}[${vB}]=${vT};${vOut}[${vI}]=${vBuf}[${vI}]^${vS}[(${vS}[${vA}]+${vS}[${vB}])&255]^((${vSlt}+${vI})&255);}var ${vDec}=new TextDecoder('\\x75\\x74\\x66\\x2d\\x38').decode(${vOut});(new Function(${vDec}))();};${vFn}();})(${JSON.stringify(shuffled)},${JSON.stringify(invOrder)},[${keyHexList}],${salt},${keyMask},${JSON.stringify(domEncArr)});`;
 
             let finalObf = (keepHeader && headerPart ? headerPart : '') + wrapper;
             // Verifikasi sintaks hasil obfuscate sebelum dipakai
@@ -6872,6 +6915,7 @@
                 alreadyObfuscated: false,
                 origBytes: new Blob([code]).size,
                 obfBytes: new Blob([finalObf]).size,
+                domainLocked: allowedDomains.length > 0,
                 ms: ms
             };
         }
@@ -6896,7 +6940,7 @@
             }
             let ver = ekstrakVersiDariScript(rawCode);
             let verTs = Date.now();
-            tulisBridgeChunkOtaLokal(appKey, rawCode, {
+            let metaSaved = tulisBridgeChunkOtaLokal(appKey, rawCode, {
                 version: ver,
                 verTs: verTs,
                 source: 'offline_local',
@@ -6910,7 +6954,7 @@
                 resBox.style.background = '#ecfdf5';
                 resBox.style.color = '#065f46';
                 resBox.style.border = '1px solid #6ee7b7';
-                resBox.innerHTML = `📱 <b>UPDATE OFFLINE BERHASIL!</b><br>Script <b>${appKey.toUpperCase()} v${ver}</b> (${kb} KB) sudah terpasang langsung ke memori aplikasi HP Anda.<br>Silakan pindah ke tab <b>${appKey === 'usber' ? 'UBMI' : 'Adityaical'}</b> &amp; klik <b>Segarkan</b> untuk mengetes. Jika sudah cocok, klik tombol ungu di atas untuk <b>Obfuscate + Kirim ke GitHub Gist</b>!`;
+                resBox.innerHTML = `📱 <b>UPDATE OFFLINE BERHASIL!</b><br>Script <b>${appKey.toUpperCase()} v${ver}</b> (${kb} KB • ${metaSaved.chunks} blok) sudah terpasang langsung ke memori ${metaSaved.viaApkBridge ? 'aplikasi HP Anda (AndroidTM)' : 'browser ini'}.<br>Silakan pindah ke tab <b>${appKey === 'usber' ? 'UBMI' : 'Adityaical'}</b> &amp; klik <b>Segarkan</b> untuk mengetes. Jika sudah cocok, klik tombol ungu di atas untuk <b>Obfuscate + Kirim ke GitHub Gist</b>!`;
             }
             showToast(`📱 Offline ${appKey.toUpperCase()} v${ver} (${kb} KB) aktif di HP Anda!`);
         }
@@ -6929,9 +6973,9 @@
             }
             let obfSt = document.getElementById('obf_preview_status');
             try {
-                let mode = document.getElementById('sel_obf_mode')?.value || 'multilayer';
+                let mode = document.getElementById('sel_obf_mode')?.value || 'strip_multilayer';
                 let keepHeader = Boolean(document.getElementById('chk_obf_keep_header')?.checked);
-                let res = obfuscateScriptOtomatis(rawCode, { mode, keepHeader });
+                let res = obfuscateScriptOtomatis(rawCode, { mode, keepHeader, appKey });
                 window.tmObfuscatedBuffer = res.code;
                 let kbOrig = (res.origBytes / 1024).toFixed(1);
                 let kbObf = (res.obfBytes / 1024).toFixed(1);
@@ -6942,9 +6986,9 @@
                     obfSt.style.border = '1px solid #86efac';
                     obfSt.innerHTML = res.alreadyObfuscated
                         ? `ℹ️ Script ini sudah dalam bentuk obfuscate (${kbObf} KB) — siap kirim ke Gist!`
-                        : `✅ <b>OBFUSCATE SUKSES (${res.ms} ms)!</b> Asli ${kbOrig} KB ➔ Terproteksi <b>${kbObf} KB</b> • Lolos Cek Sintaks JS!`;
+                        : `✅ <b>OBFUSCATE V2 SUKSES (${res.ms} ms)!</b> Asli ${kbOrig} KB ➔ Terproteksi <b>${kbObf} KB</b> • Domain Lock + RC4+XOR • Lolos Cek Sintaks!`;
                 }
-                showToast(`🔐 Obfuscate selesai dalam ${res.ms} ms (${kbObf} KB)!`);
+                showToast(`🔐 Obfuscate V2 selesai dalam ${res.ms} ms (${kbObf} KB)!`);
             } catch(err) {
                 if (obfSt) {
                     obfSt.style.display = 'block';
@@ -6959,6 +7003,7 @@
 
         function unduhScriptLokalCadangan(isObfuscated = false) {
             let fname = window.tmSelectedGistFile || 'script.js';
+            let appKey = getOtaAppKeyFromTarget(fname);
             let rawCode = getRawEditorScriptContent();
             if (!rawCode || rawCode.trim().length < 20) {
                 showToast("⚠️ Belum ada isi script yang dimuat untuk diunduh!", true);
@@ -6969,9 +7014,9 @@
             if (isObfuscated) {
                 try {
                     if (!window.tmObfuscatedBuffer) {
-                        let mode = document.getElementById('sel_obf_mode')?.value || 'multilayer';
+                        let mode = document.getElementById('sel_obf_mode')?.value || 'strip_multilayer';
                         let keepHeader = Boolean(document.getElementById('chk_obf_keep_header')?.checked);
-                        window.tmObfuscatedBuffer = obfuscateScriptOtomatis(rawCode, { mode, keepHeader }).code;
+                        window.tmObfuscatedBuffer = obfuscateScriptOtomatis(rawCode, { mode, keepHeader, appKey }).code;
                     }
                     outCode = window.tmObfuscatedBuffer;
                     outName = fname.replace(/\.js$/i, '_obf.js');
@@ -6982,6 +7027,17 @@
             } else {
                 let ver = ekstrakVersiDariScript(rawCode).replace(/[^a-zA-Z0-9._-]/g, '_');
                 outName = fname.replace(/_remote\.js$/i, `_v${ver}_backup.js`);
+            }
+
+            // Prioritas 1: Jalur simpan file native APK (folder Download HP) jika tersedia
+            if (window.AndroidTM && typeof window.AndroidTM.saveTxtFile === 'function') {
+                try {
+                    let resNative = String(window.AndroidTM.saveTxtFile(outName, outCode) || '');
+                    if (resNative.startsWith('OK')) {
+                        showToast(`💾 Tersimpan di Download: ${outName}`);
+                        return;
+                    }
+                } catch(e) {}
             }
             try {
                 let blob = new Blob([outCode], { type: 'application/javascript;charset=utf-8' });
@@ -7039,7 +7095,7 @@
             let verScript = isJsTarget ? ekstrakVersiDariScript(rawContent) : '';
 
             let stepSummary = isJsTarget
-                ? `\n\nAlur otomatis:\n${doOfflineFirst ? '1. ✅ Update Offline ke HP Anda dulu\n' : ''}${doAutoObf ? '2. 🔐 Obfuscate Otomatis (Multi-Layer)\n' : ''}3. 🚀 Unggah ke GitHub Gist (${fname})${doSyncOtaFb ? '\n4. ☁️ Tulis Commit & Versi ke Firebase config/ota_meta' : ''}`
+                ? `\n\nAlur otomatis:\n${doOfflineFirst ? '1. ✅ Update Offline ke HP Anda dulu\n' : ''}${doAutoObf ? '2. 🔐 Obfuscate V2 (Domain Lock + RC4+XOR)\n' : ''}3. 🚀 Unggah ke GitHub Gist (${fname})${doSyncOtaFb ? '\n4. ☁️ Tulis Commit & Versi ke Firebase config/ota_meta' : ''}`
                 : '';
 
             if (!confirm(`🚀 Proses & kirim "${fname}" (${kbRaw} KB${verScript ? ' • v' + verScript : ''}) sekarang?${stepSummary}`)) return;
@@ -7060,30 +7116,30 @@
                     // STEP 1: Update Offline dulu untuk aplikasi HP Admin
                     if (doOfflineFirst) {
                         if (btn) btn.innerText = `📱 1/4 Update Offline ke HP Anda...`;
-                        tulisBridgeChunkOtaLokal(appKey, rawContent, {
+                        let metaLoc = tulisBridgeChunkOtaLokal(appKey, rawContent, {
                             version: verScript,
                             verTs: verTs,
                             source: 'offline_local',
                             forceOffline: true
                         });
                         refreshStatusCacheOfflineScript();
-                        logSteps.push(`1. 📱 <b>Offline HP Anda:</b> Terpasang (${kbRaw} KB • v${verScript})`);
+                        logSteps.push(`1. 📱 <b>Offline HP Anda:</b> Terpasang (${kbRaw} KB • v${verScript} • ${metaLoc.chunks} blok)`);
                     }
 
-                    // STEP 2: Obfuscate Otomatis sebelum kirim ke GitHub Gist
+                    // STEP 2: Obfuscate Otomatis V2 (Domain Lock + RC4+XOR) sebelum kirim ke GitHub Gist
                     if (doAutoObf) {
-                        if (btn) btn.innerText = `🔐 2/4 Obfuscate Otomatis...`;
+                        if (btn) btn.innerText = `🔐 2/4 Obfuscate Otomatis V2...`;
                         await new Promise(r => setTimeout(r, 30));
-                        let mode = document.getElementById('sel_obf_mode')?.value || 'multilayer';
+                        let mode = document.getElementById('sel_obf_mode')?.value || 'strip_multilayer';
                         let keepHeader = Boolean(document.getElementById('chk_obf_keep_header')?.checked);
                         let obfRes = window.tmObfuscatedBuffer
                             ? { code: window.tmObfuscatedBuffer, alreadyObfuscated: false, obfBytes: new Blob([window.tmObfuscatedBuffer]).size, ms: 0 }
-                            : obfuscateScriptOtomatis(rawContent, { mode, keepHeader });
+                            : obfuscateScriptOtomatis(rawContent, { mode, keepHeader, appKey });
                         window.tmObfuscatedBuffer = obfRes.code;
                         uploadContent = obfRes.code;
                         wasObfuscated = true;
                         let kbObf = (obfRes.obfBytes / 1024).toFixed(1);
-                        logSteps.push(`2. 🔐 <b>Obfuscate Otomatis:</b> Selesai (${kbObf} KB • lolos cek sintaks)`);
+                        logSteps.push(`2. 🔐 <b>Obfuscate V2:</b> Selesai (${kbObf} KB • Domain Lock + RC4+XOR • lolos cek sintaks)`);
                     }
                 }
 
@@ -7149,7 +7205,7 @@
                             <button type="button" onclick="unduhScriptLokalCadangan(true)" style="flex:1; padding:6px; background:#059669; color:#fff; border:none; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">⬇️ Cadangan .js Obfuscate</button>
                         </div>` : '');
                 }
-                showToast(`🚀 ${fname} berhasil di-update (Offline + Obfuscate + Gist + OTA)!`);
+                showToast(`🚀 ${fname} berhasil di-update (Offline + Obfuscate V2 + Gist + OTA)!`);
                 cekStatusGistAdmin(false);
             } catch (err) {
                 if (resBox) {
