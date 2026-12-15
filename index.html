@@ -479,6 +479,48 @@
         .dark-mode .sec-card { background: #272010; border-color: #854d0e; color: #fef3c7; }
         .dark-mode .sec-card-title { color: #fde047; }
         .dark-mode .gist-box-subtle { background: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+        /* ================= CSS TAB GAJI (UBM JATIM) ================= */
+        .gaji-chip-row { display: flex; gap: 4px; margin-top: 4px; }
+        .gaji-chip { flex: 1; padding: 4px 2px; border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 5px; font-size: 10.5px; font-weight: 800; cursor: pointer; text-align: center; }
+        .gaji-chip.active { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+        .gaji-step-wrap { display: flex; gap: 3px; align-items: center; }
+        .gaji-step-btn { width: 26px; height: 29px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #0f172a; border-radius: 4px; font-weight: 900; font-size: 13px; cursor: pointer; flex: none; padding: 0; }
+        .gaji-res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+        .gaji-res-card { border-radius: 8px; padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; }
+        .gaji-res-card.c-target { background: #eff6ff; border-color: #bfdbfe; border-left: 4px solid #2563eb; }
+        .gaji-res-card.c-sudah { background: #ecfdf5; border-color: #a7f3d0; border-left: 4px solid #10b981; }
+        .gaji-res-card.c-aktual { background: #f5f3ff; border-color: #ddd6fe; border-left: 4px solid #7c3aed; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .gaji-res-card.c-aktual.is-pokok { background: #fffbeb; border-color: #fde68a; border-left-color: #f59e0b; }
+        .gaji-res-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.2px; }
+        .gaji-res-val { font-size: 15px; font-weight: 900; margin: 2px 0; }
+        .gaji-res-sub { font-size: 10px; color: #475569; line-height: 1.35; }
+        .tabel-gaji-ref { width: 100%; min-width: 540px; border-collapse: collapse; font-size: 10.5px; background: #fff; font-variant-numeric: tabular-nums; }
+        .tabel-gaji-ref th { position: sticky; top: 0; z-index: 2; background: #1e3a8a; color: #fff; padding: 6px 4px; font-size: 10px; border: 1px solid #1d4ed8; white-space: nowrap; }
+        .tabel-gaji-ref th.th-pct { background: #0f766e; border-color: #0d9488; }
+        .tabel-gaji-ref td { border: 1px solid #e2e8f0; padding: 5px 4px; text-align: right; color: #1e293b; white-space: nowrap; cursor: pointer; }
+        .tabel-gaji-ref td:first-child { text-align: center; font-weight: 700; color: #64748b; width: 32px; }
+        .tabel-gaji-ref td:nth-child(2) { font-weight: 800; color: #0f172a; background: #f8fafc; }
+        .tabel-gaji-ref td.td-pct { text-align: center; font-weight: 800; color: #0f766e; background: #f0fdfa; }
+        .tabel-gaji-ref tbody tr:nth-child(even) td:not(:nth-child(2)):not(.td-pct) { background: #f8fafc; }
+        .tabel-gaji-ref tbody tr.row-gaji-target td { background: #dbeafe !important; color: #1e3a8a !important; font-weight: 800; border-top: 2px solid #2563eb; border-bottom: 2px solid #2563eb; }
+        .tabel-gaji-ref tbody tr.row-gaji-aktual td { background: #dcfce7 !important; color: #14532d !important; font-weight: 800; border-top: 2px solid #16a34a; border-bottom: 2px solid #16a34a; }
+        .tabel-gaji-ref tbody tr.row-gaji-both td { background: #ede9fe !important; color: #4c1d95 !important; font-weight: 800; border-top: 2px solid #7c3aed; border-bottom: 2px solid #7c3aed; }
+        .dark-mode .gaji-step-btn { background: #27272a; color: #e2e8f0; border-color: #3f3f46; }
+        .dark-mode .gaji-chip { background: #1e293b; color: #93c5fd; border-color: #334155; }
+        .dark-mode .gaji-chip.active { background: #2563eb; color: #fff; }
+        .dark-mode .gaji-res-card.c-target { background: #172554; border-color: #1d4ed8; color: #e0e7ff; }
+        .dark-mode .gaji-res-card.c-sudah { background: #064e3b; border-color: #059669; color: #d1fae5; }
+        .dark-mode .gaji-res-card.c-aktual { background: #2e1065; border-color: #6d28d9; color: #ede9fe; }
+        .dark-mode .gaji-res-card.c-aktual.is-pokok { background: #422006; border-color: #d97706; color: #fef3c7; }
+        .dark-mode .gaji-res-sub { color: #cbd5e1; }
+        .dark-mode .tabel-gaji-ref { background: #1e1e1e; }
+        .dark-mode .tabel-gaji-ref td { border-color: #333; color: #e2e8f0; background: #1e1e1e; }
+        .dark-mode .tabel-gaji-ref td:nth-child(2) { background: #27272a; color: #fff; }
+        .dark-mode .tabel-gaji-ref td.td-pct { background: #134e4a; color: #5eead4; }
+        .dark-mode .tabel-gaji-ref tbody tr:nth-child(even) td:not(:nth-child(2)):not(.td-pct) { background: #252525; }
+        .dark-mode .tabel-gaji-ref tbody tr.row-gaji-target td { background: #1e3a8a !important; color: #fff !important; }
+        .dark-mode .tabel-gaji-ref tbody tr.row-gaji-aktual td { background: #14532d !important; color: #fff !important; }
+        .dark-mode .tabel-gaji-ref tbody tr.row-gaji-both td { background: #4c1d95 !important; color: #fff !important; }
     </style>
 </head>
 <body>
@@ -511,6 +553,7 @@
         <button id="tab-nasabah" class="tab-btn" onclick="bukaTab(event, 'menu-nasabah')">👥 Nasabah</button>
         <button id="tab-tf" class="tab-btn" onclick="bukaTab(event, 'menu-tf')">🏦 TF Klp</button>
         <button id="tab-saldo" class="tab-btn" onclick="bukaTab(event, 'menu-saldo')">📋 Saldo</button>
+        <button id="tab-gaji" class="tab-btn" onclick="bukaTab(event, 'menu-gaji'); initTabGaji();">💵 Gaji</button>
         <button id="tab-operator" class="tab-btn tab-admin" style="display:none;" onclick="bukaTab(event, 'menu-operator'); muatDaftarKontrolUserAdmin();">🛡️ Operator</button>
         <button id="tab-script" class="tab-btn tab-admin-script" style="display:none;" onclick="bukaTab(event, 'menu-script'); initTabScriptGistAdmin();">🚀 Script</button>
         <button id="tab-database" class="tab-btn tab-admin-db" style="display:none;" onclick="bukaTab(event, 'menu-database'); muatDatabaseFirebaseAdmin();">🗄️ Database</button>
@@ -965,6 +1008,108 @@
         </div>
     </div>
 
+    <!-- ================= TABS GAJI & SIMULASI (KSP UBM JATIM) ================= -->
+    <div id="menu-gaji" class="tab-content">
+        <div class="card">
+            <h3>
+                <span>💵 Simulasi Gaji (UBM Jatim)</span>
+                <span id="gaji_sumber_badge" style="font-size:10px; font-weight:700; color:#047857; background:#dcfce7; padding:2px 7px; border-radius:10px;">Siap Simulasi</span>
+            </h3>
+
+            <div style="display:flex; gap:5px; margin-bottom:9px;">
+                <button type="button" onclick="tarikDataGajiDariRekapUBMI(false)" style="flex:1.4; padding:8px 6px; background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:none; border-radius:7px; font-size:11px; font-weight:800; cursor:pointer;">🔄 Tarik Rekap UBMI</button>
+                <button type="button" onclick="salinRingkasanGajiWA()" style="flex:1; padding:8px 6px; background:#25D366; color:#fff; border:none; border-radius:7px; font-size:11px; font-weight:800; cursor:pointer;">📋 Salin WA</button>
+                <button type="button" onclick="resetSimulasiGaji()" style="padding:8px 9px; background:#ef4444; color:#fff; border:none; border-radius:7px; font-size:11px; font-weight:800; cursor:pointer;" title="Reset Simulasi">🗑️</button>
+            </div>
+
+            <div class="grid-2" style="gap:8px;">
+                <div class="ui-input-box">
+                    <label class="ui-label">Program Dituju (ribuan)</label>
+                    <div class="gaji-step-wrap">
+                        <button type="button" class="gaji-step-btn" onclick="geserProgramGaji(-1000)">-</button>
+                        <input type="text" class="ui-input" inputmode="numeric" id="gj_program" value="45.000" oninput="formatRibuan(this); hitungDanRenderTabGaji()">
+                        <button type="button" class="gaji-step-btn" onclick="geserProgramGaji(1000)">+</button>
+                    </div>
+                </div>
+                <div class="ui-input-box">
+                    <label class="ui-label">Index Dituju (%)</label>
+                    <input type="number" class="ui-input" inputmode="decimal" id="gj_index" value="120" oninput="hitungDanRenderTabGaji()">
+                    <div class="gaji-chip-row">
+                        <button type="button" class="gaji-chip" data-gj-idx="110" onclick="pilihIndexCepatGaji(110)">110%</button>
+                        <button type="button" class="gaji-chip" data-gj-idx="115" onclick="pilihIndexCepatGaji(115)">115%</button>
+                        <button type="button" class="gaji-chip active" data-gj-idx="120" onclick="pilihIndexCepatGaji(120)">120%</button>
+                    </div>
+                </div>
+                <div class="ui-input-box">
+                    <label class="ui-label">Drop Jadi / Aktual (ribuan)</label>
+                    <input type="text" class="ui-input" inputmode="numeric" id="gj_drop_aktual" value="45.000" placeholder="Mis: 44.600" oninput="formatRibuan(this); hitungDanRenderTabGaji()">
+                </div>
+                <div class="ui-input-box">
+                    <label class="ui-label">Storting Jadi / Aktual (ribuan)</label>
+                    <input type="text" class="ui-input" inputmode="numeric" id="gj_stort_aktual" value="38.000" placeholder="Mis: 55.000" oninput="formatRibuan(this); hitungDanRenderTabGaji()">
+                </div>
+            </div>
+
+            <div class="gaji-res-grid">
+                <div class="gaji-res-card c-target">
+                    <div class="gaji-res-title" style="color:#1e40af;">🎯 Target Dituju</div>
+                    <div class="gaji-res-val" id="gj_res_target_val" style="color:#1d4ed8;">Rp 0</div>
+                    <div class="gaji-res-sub" id="gj_res_target_sub">-</div>
+                </div>
+                <div class="gaji-res-card c-sudah">
+                    <div class="gaji-res-title" style="color:#065f46;">📈 Sudah Didapatkan</div>
+                    <div class="gaji-res-val" id="gj_res_sudah_val" style="color:#047857;">Rp 0</div>
+                    <div class="gaji-res-sub" id="gj_res_sudah_sub">-</div>
+                </div>
+            </div>
+
+            <div class="gaji-res-card c-aktual" id="gj_res_aktual_box">
+                <div style="min-width:0; flex:1;">
+                    <div class="gaji-res-title" style="color:#5b21b6;">💼 Apa Adanya (Realisasi Aktual)</div>
+                    <div class="gaji-res-sub" id="gj_res_aktual_sub" style="margin-top:2px;">-</div>
+                </div>
+                <div class="gaji-res-val" id="gj_res_aktual_val" style="color:#6d28d9; white-space:nowrap; text-align:right;">Rp 2.000.000</div>
+            </div>
+
+            <div style="margin-top:8px; padding:6px 8px; border-radius:6px; background:rgba(148,163,184,0.12); font-size:10px; color:#64748b; line-height:1.4;">
+                📌 <b>Aturan Tabel KSP UBM Jatim:</b> Angka depan Drop per 1 jt (misal 44.600–44.900 → baris <b>44 jt</b>) • Drop <b>&lt; 40 jt</b> atau Index <b>&lt; 110%</b> = <b>Gaji Pokok Rp 2.000.000</b> • Index wajib melewati batas tier (110% / 115% / 120%) • Di atas 73 jt naik <b>+0,1%</b> per +1 jt.
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>
+                <span>📊 Tabel Referensi Gaji (40 jt – 100 jt+)</span>
+                <span id="gj_tabel_range_btn" onclick="toggleRangeTabelGaji()" style="font-size:10px; font-weight:800; color:#1d4ed8; background:#dbeafe; padding:3px 8px; border-radius:10px; cursor:pointer;">40–100 jt</span>
+            </h3>
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:7px;">
+                <input type="text" id="gj_cari_baris" placeholder="🔍 Filter Drop (misal: 45, 50, 75)..." oninput="renderTabelReferensiGaji()" style="text-align:left; font-size:11.5px; padding:6px 8px;">
+                <span style="font-size:10px; color:#64748b; white-space:nowrap;">Ketuk baris = pilih</span>
+            </div>
+            <div style="display:flex; gap:8px; font-size:10px; margin-bottom:6px; flex-wrap:wrap;">
+                <span><b style="color:#2563eb;">■</b> Program Dituju</span>
+                <span><b style="color:#16a34a;">■</b> Drop Aktual</span>
+                <span><b style="color:#7c3aed;">■</b> Program &amp; Aktual Sama</span>
+            </div>
+            <div class="table-wrapper" style="max-height:380px;">
+                <table class="tabel-gaji-ref">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Drop</th>
+                            <th>Stort 110%</th>
+                            <th>Stort 115%</th>
+                            <th>Stort 120%</th>
+                            <th class="th-pct">% 110%</th>
+                            <th class="th-pct">% 115%</th>
+                            <th class="th-pct">% 120%</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody_tabel_gaji_ref"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- TABS PENGATURAN -->
     <div id="menu-pengaturan" class="tab-content">
         <div class="card">
@@ -1102,7 +1247,7 @@
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; flex-shrink:0;">
-                    <button type="button" id="btn-tab-izin-ubmi" onclick="pindahAppIzinFitur('UBMI')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#2563eb; color:#fff;">🏢 Fitur UBMI (33)</button>
+                    <button type="button" id="btn-tab-izin-ubmi" onclick="pindahAppIzinFitur('UBMI')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#2563eb; color:#fff;">🏢 Fitur UBMI (34)</button>
                     <button type="button" id="btn-tab-izin-aditya" onclick="pindahAppIzinFitur('ADITYA')" style="padding:7px 4px; border:none; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; background:#e2e8f0; color:#334155;">🌐 Fitur Aditya (28)</button>
                 </div>
 
@@ -4892,6 +5037,7 @@
             { key: 'autoCrashBg', label: '🔄 Cek Crash Otomatis Latar Belakang' },
             { key: 'gandenganTg', label: '🔗 Nama Gandengan (tg.nama)' },
             { key: 'rekapPersen', label: '📈 Kolom % CM, % MB & Target Rekap' },
+            { key: 'kalkulatorGaji', label: '💵 Estimasi Gaji (3 Info) di Rekap' },
             { key: 'quickdrop', label: '💸 Pintasan Drop, Tunda & ACC (BT)' },
             { key: 'autoLunasDrop', label: '🎉 Auto-Lunas Pinjaman Lama Saat Drop' },
             { key: 'hitung', label: '🧮 Tombol Hitung Bln & Kirim Saldo' },
@@ -7232,6 +7378,344 @@
                     btn.innerText = isJsTarget ? "🚀 UPDATE OFFLINE ➔ OBFUSCATE ➔ KIRIM GIST + OTA" : "🚀 UPDATE FILE KE GITHUB GIST SEKARANG";
                 }
             }
+        }
+
+
+        // =====================================================
+        // MESIN SIMULASI & TABEL GAJI (KSP UBM JATIM)
+        // =====================================================
+        const GAJI_POKOK_RP = 2000000;
+        const GAJI_SIM_STORE_KEY = 'KalkulatorPati_SimGaji_v1';
+        window.tmGajiTableMaxJt = 100;
+
+        function hitungGajiUbmJatimCalc(dropRibuan, stortRibuan, indexOverride = null) {
+            let dropRib = Math.max(0, parseFloat(dropRibuan) || 0);
+            let stortRib = Math.max(0, parseFloat(stortRibuan) || 0);
+            if (dropRib >= 1000000) dropRib = dropRib / 1000;
+            if (stortRib >= 1000000) stortRib = stortRib / 1000;
+
+            let dropJt = Math.floor(dropRib / 1000);
+            let indexVal = (indexOverride !== null && indexOverride !== undefined && !isNaN(indexOverride))
+                ? parseFloat(indexOverride)
+                : (dropRib > 0 ? (stortRib / dropRib) * 100 : 0);
+
+            if (dropJt < 40) {
+                return {
+                    dropRib, stortRib, dropJt, indexVal,
+                    tier: 0, pct: 0, isPokok: true,
+                    reason: dropRib > 0 ? `Drop ${dropJt} jt (< 40 jt)` : 'Belum ada Drop',
+                    gajiRp: GAJI_POKOK_RP
+                };
+            }
+            if (indexVal < 110) {
+                return {
+                    dropRib, stortRib, dropJt, indexVal,
+                    tier: 0, pct: 0, isPokok: true,
+                    reason: `Index ${indexVal.toFixed(2).replace('.', ',')}% (< 110%)`,
+                    gajiRp: GAJI_POKOK_RP
+                };
+            }
+
+            let tier = indexVal >= 120 ? 120 : (indexVal >= 115 ? 115 : 110);
+            let baseTenths = tier === 120 ? 57 : (tier === 115 ? 56 : 55);
+            let pct = (baseTenths + (dropJt - 40)) / 10;
+            let gajiRp = Math.round(stortRib * 1000 * (pct / 100));
+
+            return {
+                dropRib, stortRib, dropJt, indexVal,
+                tier, pct, isPokok: false,
+                reason: `Baris ${dropJt} jt • Tier ${tier}%`,
+                gajiRp
+            };
+        }
+
+        function formatRpGajiCalc(rp) {
+            let n = Math.round(Number(rp) || 0);
+            return (n < 0 ? '-Rp ' : 'Rp ') + Math.abs(n).toLocaleString('id-ID');
+        }
+
+        function formatPctGajiCalc(pct) {
+            return (Number(pct) || 0).toFixed(1).replace('.', ',') + '%';
+        }
+
+        function initTabGaji() {
+            if (!window.tmGajiTabInitialized) {
+                window.tmGajiTabInitialized = true;
+                try {
+                    let saved = JSON.parse(localStorage.getItem(GAJI_SIM_STORE_KEY) || 'null');
+                    if (saved && typeof saved === 'object') {
+                        if (saved.prog !== undefined) document.getElementById('gj_program').value = saved.prog;
+                        if (saved.idx !== undefined) document.getElementById('gj_index').value = saved.idx;
+                        if (saved.drop !== undefined) document.getElementById('gj_drop_aktual').value = saved.drop;
+                        if (saved.stort !== undefined) document.getElementById('gj_stort_aktual').value = saved.stort;
+                    }
+                } catch(e) {}
+                tarikDataGajiDariRekapUBMI(true);
+            }
+            hitungDanRenderTabGaji();
+        }
+
+        function tarikDataGajiDariRekapUBMI(silent = false) {
+            let progVal = 0, idxVal = 0, dropVal = 0, stortVal = 0;
+            let sumber = '';
+
+            try {
+                let rawG = bacaJembatanApk('tm_rekap_gaji_sync_v1', '');
+                if (rawG && rawG.startsWith('{')) {
+                    let g = JSON.parse(rawG);
+                    if (g.programDrop > 0) progVal = parseInt(g.programDrop, 10) || 0;
+                    if (g.indexPct > 0) idxVal = parseFloat(g.indexPct) || 0;
+                    if (g.jmlDropAktual > 0) dropVal = parseInt(g.jmlDropAktual, 10) || 0;
+                    if (g.jmlStortAktual > 0) stortVal = parseInt(g.jmlStortAktual, 10) || 0;
+                    if (progVal || dropVal || stortVal) sumber = 'Rekap UBMI';
+                }
+            } catch(e) {}
+
+            if (!dropVal || !stortVal) {
+                try {
+                    let rawR = bacaJembatanApk('tm_jembatan_rekap_permantri', '');
+                    if (rawR && rawR.startsWith('{')) {
+                        let r = JSON.parse(rawR);
+                        if (Array.isArray(r.rows) && r.rows.length > 0) {
+                            let lastR = r.rows[r.rows.length - 1];
+                            if (!dropVal) dropVal = parseInt(lastR.jml_drop || r.jml_drop_total || '0', 10) || 0;
+                            if (!stortVal) stortVal = parseInt(lastR.jml_stort || '0', 10) || 0;
+                            if (!sumber && (dropVal || stortVal)) sumber = 'Rekap UBMI';
+                        }
+                    }
+                } catch(e) {}
+            }
+
+            if (!progVal || !idxVal) {
+                try {
+                    let rawM = bacaJembatanApk('tm_master_server_db', '');
+                    if (rawM && rawM.startsWith('{')) {
+                        let m = JSON.parse(rawM);
+                        if (!progVal && m.aditya && m.aditya.program_drop > 0) progVal = parseInt(m.aditya.program_drop, 10) || 0;
+                        if (!idxVal && m.aditya && m.aditya.index_target > 0) idxVal = parseFloat(m.aditya.index_target) || 0;
+                        if (!dropVal && m.ubmi && m.ubmi.jml_drop_ubmi > 0) dropVal = parseInt(m.ubmi.jml_drop_ubmi, 10) || 0;
+                    }
+                } catch(e) {}
+            }
+
+            let ada = (progVal > 0 || dropVal > 0 || stortVal > 0);
+            if (ada) {
+                const setValFmt = (id, v) => {
+                    let el = document.getElementById(id);
+                    if (el && v > 0) {
+                        el.value = String(v);
+                        if (el.type === 'text') formatRibuan(el);
+                    }
+                };
+                if (!silent || !localStorage.getItem(GAJI_SIM_STORE_KEY)) {
+                    if (progVal > 0) setValFmt('gj_program', progVal);
+                    if (idxVal > 0) setValFmt('gj_index', idxVal);
+                    if (dropVal > 0) setValFmt('gj_drop_aktual', dropVal);
+                    if (stortVal > 0) setValFmt('gj_stort_aktual', stortVal);
+                } else if (!silent) {
+                    if (progVal > 0) setValFmt('gj_program', progVal);
+                    if (idxVal > 0) setValFmt('gj_index', idxVal);
+                    setValFmt('gj_drop_aktual', dropVal);
+                    setValFmt('gj_stort_aktual', stortVal);
+                }
+                let bdg = document.getElementById('gaji_sumber_badge');
+                if (bdg && sumber) bdg.textContent = '✅ ' + sumber;
+                hitungDanRenderTabGaji();
+                if (!silent) showToast(`✅ Data Rekap UBMI ditarik (Drop ${formatAngka(dropVal)} | Stort ${formatAngka(stortVal)})!`);
+            } else if (!silent) {
+                showToast('ℹ️ Buka Tab Rekap di UBMI dulu agar Jml Drop & Storting tersedot otomatis.', true);
+            }
+        }
+
+        function geserProgramGaji(deltaRib) {
+            let cur = getNum('gj_program');
+            let next = Math.max(0, cur + deltaRib);
+            let el = document.getElementById('gj_program');
+            if (el) {
+                el.value = String(next);
+                formatRibuan(el);
+            }
+            hitungDanRenderTabGaji();
+        }
+
+        function pilihIndexCepatGaji(val) {
+            let el = document.getElementById('gj_index');
+            if (el) el.value = String(val);
+            hitungDanRenderTabGaji();
+        }
+
+        function pilihBarisTabelGaji(jt) {
+            let el = document.getElementById('gj_program');
+            if (el) {
+                el.value = String(jt * 1000);
+                formatRibuan(el);
+            }
+            hitungDanRenderTabGaji();
+            showToast(`🎯 Program Dituju dipilih: ${jt} jt (${(jt * 1000).toLocaleString('id-ID')})`);
+        }
+
+        function toggleRangeTabelGaji() {
+            window.tmGajiTableMaxJt = (window.tmGajiTableMaxJt === 100) ? 73 : 100;
+            let btn = document.getElementById('gj_tabel_range_btn');
+            if (btn) btn.textContent = window.tmGajiTableMaxJt === 100 ? '40–100 jt' : '40–73 jt (Foto)';
+            renderTabelReferensiGaji();
+        }
+
+        function resetSimulasiGaji() {
+            document.getElementById('gj_program').value = '45.000';
+            document.getElementById('gj_index').value = '120';
+            document.getElementById('gj_drop_aktual').value = '45.000';
+            document.getElementById('gj_stort_aktual').value = '38.000';
+            hitungDanRenderTabGaji();
+            showToast('🔄 Simulasi Gaji dikembalikan ke contoh awal.');
+        }
+
+        function hitungDanRenderTabGaji() {
+            let progEl = document.getElementById('gj_program');
+            let idxEl = document.getElementById('gj_index');
+            let dropEl = document.getElementById('gj_drop_aktual');
+            let stortEl = document.getElementById('gj_stort_aktual');
+            if (!progEl || !idxEl || !dropEl || !stortEl) return;
+
+            let progRib = getNum('gj_program');
+            let idxTujuan = parseFloat(idxEl.value) || 0;
+            let dropAktRib = getNum('gj_drop_aktual');
+            let stortAktRib = getNum('gj_stort_aktual');
+
+            try {
+                localStorage.setItem(GAJI_SIM_STORE_KEY, JSON.stringify({
+                    prog: progEl.value,
+                    idx: idxEl.value,
+                    drop: dropEl.value,
+                    stort: stortEl.value
+                }));
+            } catch(e) {}
+
+            // Sorot chip index cepat
+            document.querySelectorAll('.gaji-chip[data-gj-idx]').forEach(btn => {
+                let v = Number(btn.getAttribute('data-gj-idx'));
+                btn.classList.toggle('active', Math.abs(idxTujuan - v) < 0.01);
+            });
+
+            // 1. Target Dituju
+            let targetStortRib = progRib * (idxTujuan / 100);
+            let resTarget = hitungGajiUbmJatimCalc(progRib, targetStortRib, idxTujuan);
+
+            // 2. Sudah Didapatkan (Pengali Target Dituju)
+            let gajiSudahRp = resTarget.isPokok
+                ? GAJI_POKOK_RP
+                : Math.round(stortAktRib * 1000 * (resTarget.pct / 100));
+            let selisihGajiRp = gajiSudahRp - resTarget.gajiRp;
+            let sisaStortRib = Math.max(0, targetStortRib - stortAktRib);
+
+            // 3. Apa Adanya (Realisasi Aktual)
+            let resAktual = hitungGajiUbmJatimCalc(dropAktRib, stortAktRib, null);
+
+            window.tmLastGajiCalcSummary = { progRib, idxTujuan, targetStortRib, dropAktRib, stortAktRib, resTarget, gajiSudahRp, selisihGajiRp, sisaStortRib, resAktual };
+
+            document.getElementById('gj_res_target_val').textContent = formatRpGajiCalc(resTarget.gajiRp);
+            document.getElementById('gj_res_target_sub').innerHTML = resTarget.isPokok
+                ? `Prog <b>${formatAngka(progRib)}</b> • Idx <b>${idxTujuan}%</b><br><span style="color:#d97706; font-weight:700;">Gaji Pokok (${resTarget.reason})</span>`
+                : `Baris <b>${resTarget.dropJt} jt</b> • Idx <b>${idxTujuan}%</b> (Tier ${resTarget.tier}%)<br>Stort <b>${formatAngka(targetStortRib)}</b> × <b>${formatPctGajiCalc(resTarget.pct)}</b>`;
+
+            document.getElementById('gj_res_sudah_val').textContent = formatRpGajiCalc(gajiSudahRp);
+            if (resTarget.isPokok) {
+                document.getElementById('gj_res_sudah_sub').innerHTML = `Stort <b>${formatAngka(stortAktRib)}</b><br>Mengikuti Gaji Pokok Target`;
+            } else {
+                let diffHtml = selisihGajiRp >= 0
+                    ? `<span style="color:#16a34a; font-weight:800;">+${formatRpGajiCalc(selisihGajiRp)} (Tercapai!)</span>`
+                    : `<span style="color:#dc2626; font-weight:700;">Kurang ${formatRpGajiCalc(Math.abs(selisihGajiRp))} (${formatAngka(sisaStortRib)} stort)</span>`;
+                document.getElementById('gj_res_sudah_sub').innerHTML = `Stort <b>${formatAngka(stortAktRib)}</b> × <b>${formatPctGajiCalc(resTarget.pct)}</b><br>${diffHtml}`;
+            }
+
+            let aktBox = document.getElementById('gj_res_aktual_box');
+            let aktVal = document.getElementById('gj_res_aktual_val');
+            let aktSub = document.getElementById('gj_res_aktual_sub');
+            if (aktBox) aktBox.classList.toggle('is-pokok', resAktual.isPokok);
+            if (aktVal) {
+                aktVal.textContent = formatRpGajiCalc(resAktual.gajiRp);
+                aktVal.style.color = resAktual.isPokok ? '#d97706' : '#6d28d9';
+            }
+            let idxAktStr = resAktual.indexVal.toFixed(2).replace('.', ',') + '%';
+            if (aktSub) {
+                aktSub.innerHTML = resAktual.isPokok
+                    ? `Drop <b>${formatAngka(dropAktRib)}</b> (${resAktual.dropJt} jt) • Stort <b>${formatAngka(stortAktRib)}</b> • Idx <b>${idxAktStr}</b><br><b style="color:#d97706;">📌 Gaji Pokok (${resAktual.reason})</b>`
+                    : `Drop <b>${formatAngka(dropAktRib)}</b> (Baris <b>${resAktual.dropJt} jt</b>) • Stort <b>${formatAngka(stortAktRib)}</b> • Idx <b>${idxAktStr}</b><br>Tier <b>${resAktual.tier}%</b> ➔ Stort × <b>${formatPctGajiCalc(resAktual.pct)}</b>`;
+            }
+
+            renderTabelReferensiGaji();
+        }
+
+        function renderTabelReferensiGaji() {
+            let tbody = document.getElementById('tbody_tabel_gaji_ref');
+            if (!tbody) return;
+
+            let progJt = Math.floor(getNum('gj_program') / 1000);
+            let aktJt = Math.floor(getNum('gj_drop_aktual') / 1000);
+            let q = (document.getElementById('gj_cari_baris')?.value || '').replace(/[^\d]/g, '').trim();
+
+            let jtList = [];
+            let maxJt = window.tmGajiTableMaxJt || 100;
+            for (let jt = 40; jt <= maxJt; jt++) jtList.push(jt);
+            if (progJt > maxJt && !jtList.includes(progJt)) jtList.push(progJt);
+            if (aktJt > maxJt && !jtList.includes(aktJt)) jtList.push(aktJt);
+            jtList.sort((a, b) => a - b);
+
+            let rowsHtml = '';
+            jtList.forEach((jt) => {
+                let dropRp = jt * 1000000;
+                if (q && !String(jt).includes(q) && !String(dropRp).includes(q)) return;
+
+                let no = jt - 39;
+                let s110 = Math.round(dropRp * 1.10);
+                let s115 = Math.round(dropRp * 1.15);
+                let s120 = Math.round(dropRp * 1.20);
+                let p110 = ((55 + (jt - 40)) / 10).toFixed(1).replace('.', ',');
+                let p115 = ((56 + (jt - 40)) / 10).toFixed(1).replace('.', ',');
+                let p120 = ((57 + (jt - 40)) / 10).toFixed(1).replace('.', ',');
+
+                let isTgt = (jt === progJt);
+                let isAkt = (jt === aktJt);
+                let cls = (isTgt && isAkt) ? 'row-gaji-both' : (isTgt ? 'row-gaji-target' : (isAkt ? 'row-gaji-aktual' : ''));
+                let extraTag = (isTgt && isAkt) ? ' ★' : (isTgt ? ' 🎯' : (isAkt ? ' 💼' : ''));
+
+                rowsHtml += `<tr class="${cls}" onclick="pilihBarisTabelGaji(${jt})">
+                    <td>${no}</td>
+                    <td>${dropRp.toLocaleString('id-ID')}${extraTag}</td>
+                    <td>${s110.toLocaleString('id-ID')}</td>
+                    <td>${s115.toLocaleString('id-ID')}</td>
+                    <td>${s120.toLocaleString('id-ID')}</td>
+                    <td class="td-pct">${p110}%</td>
+                    <td class="td-pct">${p115}%</td>
+                    <td class="td-pct">${p120}%</td>
+                </tr>`;
+            });
+
+            tbody.innerHTML = rowsHtml || '<tr><td colspan="8" style="text-align:center; padding:12px; color:#64748b;">Tidak ada baris Drop yang cocok (Tabel mulai 40 jt).</td></tr>';
+        }
+
+        function salinRingkasanGajiWA() {
+            let s = window.tmLastGajiCalcSummary;
+            if (!s) return;
+            let teks = [
+                `*ESTIMASI GAJI (KSP UBM JATIM)*`,
+                `Tanggal: ${getTodayString()}`,
+                ``,
+                `1. *Target Dituju:* ${formatRpGajiCalc(s.resTarget.gajiRp)}`,
+                `   Prog ${formatAngka(s.progRib)} • Idx ${s.idxTujuan}%` + (s.resTarget.isPokok ? ` (Pokok)` : ` (Stort ${formatAngka(s.targetStortRib)} × ${formatPctGajiCalc(s.resTarget.pct)})`),
+                ``,
+                `2. *Sudah Didapatkan:* ${formatRpGajiCalc(s.gajiSudahRp)}`,
+                `   Stort ${formatAngka(s.stortAktRib)}` + (s.resTarget.isPokok ? ` (Pokok)` : ` × ${formatPctGajiCalc(s.resTarget.pct)}`),
+                ``,
+                `3. *Apa Adanya (Aktual):* ${formatRpGajiCalc(s.resAktual.gajiRp)}`,
+                `   Drop ${formatAngka(s.dropAktRib)} (Baris ${s.resAktual.dropJt} jt) • Stort ${formatAngka(s.stortAktRib)} • Idx ${s.resAktual.indexVal.toFixed(2).replace('.', ',')}%` + (s.resAktual.isPokok ? ` (Gaji Pokok)` : ` • Tier ${s.resAktual.tier}% (${formatPctGajiCalc(s.resAktual.pct)})`)
+            ].join('
+');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(teks).catch(() => {});
+            }
+            showToast('📋 Ringkasan Gaji disalin! Membuka WA...');
+            window.open(`https://wa.me/?text=${encodeURIComponent(teks)}`, '_blank');
         }
 
         window.onload = function() {
