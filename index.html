@@ -7512,11 +7512,6 @@
                     if (idxVal > 0) setValFmt('gj_index', idxVal);
                     if (dropVal > 0) setValFmt('gj_drop_aktual', dropVal);
                     if (stortVal > 0) setValFmt('gj_stort_aktual', stortVal);
-                } else if (!silent) {
-                    if (progVal > 0) setValFmt('gj_program', progVal);
-                    if (idxVal > 0) setValFmt('gj_index', idxVal);
-                    setValFmt('gj_drop_aktual', dropVal);
-                    setValFmt('gj_stort_aktual', stortVal);
                 }
                 let bdg = document.getElementById('gaji_sumber_badge');
                 if (bdg && sumber) bdg.textContent = '✅ ' + sumber;
@@ -7709,8 +7704,7 @@
                 ``,
                 `3. *Apa Adanya (Aktual):* ${formatRpGajiCalc(s.resAktual.gajiRp)}`,
                 `   Drop ${formatAngka(s.dropAktRib)} (Baris ${s.resAktual.dropJt} jt) • Stort ${formatAngka(s.stortAktRib)} • Idx ${s.resAktual.indexVal.toFixed(2).replace('.', ',')}%` + (s.resAktual.isPokok ? ` (Gaji Pokok)` : ` • Tier ${s.resAktual.tier}% (${formatPctGajiCalc(s.resAktual.pct)})`)
-            ].join('
-');
+            ].join('\n');
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(teks).catch(() => {});
             }
