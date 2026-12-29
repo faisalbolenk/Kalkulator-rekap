@@ -366,6 +366,82 @@
         .tabel-saldo tbody tr.active-row td:first-child { border-left: 2px solid #007bff !important; }
         .tabel-saldo tbody tr.active-row td:last-child { border-right: 2px solid #007bff !important; }
 
+        /* Tombol Transparan Navigasi Garis Biru Tab Saldo (Tidak Mengganggu Layar & Bisa Digeser) */
+        #saldoNavFloat {
+            position: fixed;
+            right: 8px;
+            bottom: 112px;
+            z-index: 9998;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 26px;
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(37, 99, 235, 0.30);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            opacity: 0.48;
+            transition: opacity 0.2s ease, transform 0.1s ease;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #saldoNavFloat.is-active-touch,
+        #saldoNavFloat:active {
+            opacity: 0.90;
+        }
+        .saldo-nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(37, 99, 235, 0.58);
+            background: rgba(37, 99, 235, 0.18);
+            color: #1d4ed8;
+            font-size: 16px;
+            font-weight: 900;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            margin: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+        }
+        .saldo-nav-btn:active {
+            background: rgba(37, 99, 235, 0.42);
+            transform: scale(0.93);
+        }
+        #saldoNavPos {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #1e40af;
+            background: rgba(255, 255, 255, 0.55);
+            padding: 1px 5px;
+            border-radius: 8px;
+            line-height: 1.25;
+            min-width: 28px;
+            text-align: center;
+            cursor: grab;
+        }
+        .dark-mode #saldoNavFloat {
+            background: rgba(15, 23, 42, 0.28);
+            border-color: rgba(56, 182, 255, 0.35);
+        }
+        .dark-mode .saldo-nav-btn {
+            background: rgba(56, 182, 255, 0.18);
+            border-color: rgba(56, 182, 255, 0.6);
+            color: #7dd3fc;
+        }
+        .dark-mode #saldoNavPos {
+            color: #bae6fd;
+            background: rgba(15, 23, 42, 0.58);
+        }
+
         .manual-input-row { background-color: #ebdef0 !important; }
         .input-styling { width: 100%; box-sizing: border-box; padding: 6px 4px; border: 1px solid #c39bd3; border-radius: 4px; font-weight: bold; color: #6c3483; font-size: 13px; text-align: right; background: white;}
         #masterTotalBlock { margin-top: 20px; background: #2c3e50; color: #fff; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.3); border-bottom: 5px solid #27ae60; transition: 0.3s;}
@@ -1006,6 +1082,13 @@
             
             <div id="resultContainerSaldo" style="display: none; margin-top: 15px;"></div>
         </div>
+    </div>
+
+    <!-- Tombol Transparan Pindah Atas / Bawah Garis Biru Tab Saldo -->
+    <div id="saldoNavFloat" aria-label="Navigasi Garis Biru Saldo">
+        <button type="button" id="btnSaldoNavUp" class="saldo-nav-btn" title="Pindah Garis Biru ke Atas">&#9650;</button>
+        <div id="saldoNavPos" title="Tahan & geser untuk pindah posisi tombol">1/1</div>
+        <button type="button" id="btnSaldoNavDown" class="saldo-nav-btn" title="Pindah Garis Biru ke Bawah">&#9660;</button>
     </div>
 
     <!-- ================= TABS GAJI & SIMULASI (KSP UBM JATIM) ================= -->
@@ -2388,6 +2471,7 @@
             for (i = 0; i < tablinks.length; i++) tablinks[i].classList.remove("active");
             document.getElementById(namaTab).classList.add("active");
             if (evt && evt.currentTarget) evt.currentTarget.classList.add("active");
+            if (typeof updateSaldoNavVisibility === "function") updateSaldoNavVisibility();
 
             setTimeout(() => {
                 if (typeof tarikDataHariIniDariUBMI === "function") tarikDataHariIniDariUBMI(true);
@@ -3998,12 +4082,180 @@
             return prevYear !== null ? `${prevName} ${prevYear}` : prevName;
         }
 
-        function sorotBarisSaldo(trElemen) {
-            let tbody = trElemen.parentElement;
-            let semuaBaris = tbody.querySelectorAll('tr:not(.total-row)');
-            semuaBaris.forEach(tr => tr.classList.remove('active-row'));
-            trElemen.classList.add('active-row');
+        function ambilSemuaBarisNavigasiSaldo() {
+            return Array.from(document.querySelectorAll('#resultContainerSaldo .tabel-saldo tbody tr:not(.total-row):not(.saldo-empty-row)'));
         }
+
+        function perbaruiIndikatorNavSaldo(activeTr) {
+            let posEl = document.getElementById('saldoNavPos');
+            if (!posEl) return;
+            if (!activeTr) {
+                let allRows = ambilSemuaBarisNavigasiSaldo();
+                posEl.textContent = allRows.length > 0 ? `0/${allRows.length}` : '-';
+                return;
+            }
+            let tbody = activeTr.parentElement;
+            let rowsInGroup = tbody ? Array.from(tbody.querySelectorAll('tr:not(.total-row):not(.saldo-empty-row)')) : [];
+            let idxInGroup = rowsInGroup.indexOf(activeTr);
+            if (idxInGroup >= 0) {
+                posEl.textContent = `${idxInGroup + 1}/${rowsInGroup.length}`;
+            } else {
+                let allRows = ambilSemuaBarisNavigasiSaldo();
+                let idxAll = allRows.indexOf(activeTr);
+                posEl.textContent = idxAll >= 0 ? `${idxAll + 1}/${allRows.length}` : '-';
+            }
+        }
+
+        function updateSaldoNavVisibility() {
+            let navEl = document.getElementById('saldoNavFloat');
+            if (!navEl) return;
+            let menuSaldo = document.getElementById('menu-saldo');
+            let resBox = document.getElementById('resultContainerSaldo');
+            let isSaldoActive = Boolean(menuSaldo && menuSaldo.classList.contains('active'));
+            let rows = ambilSemuaBarisNavigasiSaldo();
+            let shouldShow = isSaldoActive && resBox && resBox.style.display !== 'none' && rows.length > 0;
+            navEl.style.display = shouldShow ? 'flex' : 'none';
+            if (shouldShow) {
+                let curActive = document.querySelector('#resultContainerSaldo .tabel-saldo tbody tr.active-row');
+                perbaruiIndikatorNavSaldo(curActive);
+            }
+        }
+
+        function sorotBarisSaldo(trElemen, autoScroll = false) {
+            if (!trElemen || trElemen.classList.contains('total-row') || trElemen.classList.contains('saldo-empty-row')) return;
+            // Hapus semua garis biru di SELURUH tabel bulanan agar hanya ada 1 garis biru aktif!
+            document.querySelectorAll('#resultContainerSaldo .tabel-saldo tbody tr.active-row').forEach(tr => {
+                tr.classList.remove('active-row');
+            });
+            trElemen.classList.add('active-row');
+            perbaruiIndikatorNavSaldo(trElemen);
+            if (autoScroll) {
+                try {
+                    trElemen.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+                } catch(e) {
+                    trElemen.scrollIntoView(false);
+                }
+            }
+        }
+
+        function geserGarisBiruSaldo(arah) {
+            let rows = ambilSemuaBarisNavigasiSaldo();
+            if (rows.length === 0) return;
+
+            let navEl = document.getElementById('saldoNavFloat');
+            if (navEl) {
+                navEl.classList.add('is-active-touch');
+                clearTimeout(window._tmSaldoNavFadeTimer);
+                window._tmSaldoNavFadeTimer = setTimeout(() => navEl.classList.remove('is-active-touch'), 900);
+            }
+
+            let curIdx = rows.findIndex(r => r.classList.contains('active-row'));
+            let nextIdx = 0;
+            if (curIdx === -1) {
+                nextIdx = arah >= 0 ? 0 : (rows.length - 1);
+            } else {
+                nextIdx = Math.max(0, Math.min(rows.length - 1, curIdx + arah));
+            }
+            sorotBarisSaldo(rows[nextIdx], true);
+            try { if (navigator.vibrate) navigator.vibrate(15); } catch(e) {}
+        }
+
+        (function initSaldoNavFloatControls() {
+            const bindControls = () => {
+                let navEl = document.getElementById('saldoNavFloat');
+                let btnUp = document.getElementById('btnSaldoNavUp');
+                let btnDown = document.getElementById('btnSaldoNavDown');
+                if (!navEl || !btnUp || !btnDown || navEl.dataset.tmBound === '1') return;
+                navEl.dataset.tmBound = '1';
+
+                // Pulihkan posisi terakhir jika user pernah menggesernya
+                try {
+                    let saved = JSON.parse(localStorage.getItem('tm_saldo_nav_pos_v1') || 'null');
+                    if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+                        let maxL = Math.max(6, window.innerWidth - 54);
+                        let maxT = Math.max(60, window.innerHeight - 135);
+                        navEl.style.left = Math.max(4, Math.min(maxL, saved.left)) + 'px';
+                        navEl.style.top = Math.max(56, Math.min(maxT, saved.top)) + 'px';
+                        navEl.style.right = 'auto';
+                        navEl.style.bottom = 'auto';
+                    }
+                } catch(e) {}
+
+                let isDragging = false, moved = false, startX = 0, startY = 0, initL = 0, initT = 0;
+
+                const onStart = (e) => {
+                    let pt = e.touches ? e.touches[0] : e;
+                    isDragging = true;
+                    moved = false;
+                    startX = pt.clientX;
+                    startY = pt.clientY;
+                    let r = navEl.getBoundingClientRect();
+                    initL = r.left;
+                    initT = r.top;
+                    navEl.classList.add('is-active-touch');
+                };
+
+                const onMove = (e) => {
+                    if (!isDragging) return;
+                    let pt = e.touches ? e.touches[0] : e;
+                    let dx = pt.clientX - startX;
+                    let dy = pt.clientY - startY;
+                    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+                        moved = true;
+                        if (e.cancelable) e.preventDefault();
+                        let maxL = Math.max(6, window.innerWidth - navEl.offsetWidth - 4);
+                        let maxT = Math.max(56, window.innerHeight - navEl.offsetHeight - 12);
+                        let newL = Math.max(4, Math.min(maxL, initL + dx));
+                        let newT = Math.max(56, Math.min(maxT, initT + dy));
+                        navEl.style.left = newL + 'px';
+                        navEl.style.top = newT + 'px';
+                        navEl.style.right = 'auto';
+                        navEl.style.bottom = 'auto';
+                    }
+                };
+
+                const onEnd = () => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    if (moved) {
+                        let r = navEl.getBoundingClientRect();
+                        try { localStorage.setItem('tm_saldo_nav_pos_v1', JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) })); } catch(e) {}
+                    }
+                    clearTimeout(window._tmSaldoNavFadeTimer);
+                    window._tmSaldoNavFadeTimer = setTimeout(() => navEl.classList.remove('is-active-touch'), 850);
+                };
+
+                navEl.addEventListener('touchstart', onStart, { passive: true });
+                document.addEventListener('touchmove', onMove, { passive: false });
+                document.addEventListener('touchend', onEnd);
+                navEl.addEventListener('mousedown', onStart);
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onEnd);
+
+                btnUp.addEventListener('click', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    if (moved) { moved = false; return; }
+                    geserGarisBiruSaldo(-1);
+                });
+                btnDown.addEventListener('click', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    if (moved) { moved = false; return; }
+                    geserGarisBiruSaldo(1);
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    let menuSaldo = document.getElementById('menu-saldo');
+                    if (!menuSaldo || !menuSaldo.classList.contains('active')) return;
+                    let tag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+                    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                    if (e.key === 'ArrowDown') { e.preventDefault(); geserGarisBiruSaldo(1); }
+                    else if (e.key === 'ArrowUp') { e.preventDefault(); geserGarisBiruSaldo(-1); }
+                });
+            };
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindControls);
+            else bindControls();
+        })();
 
         function tarikSaldoOtomatisDariUBMI(silentIfEmpty = false) {
             try {
@@ -4127,7 +4379,7 @@
                 });
 
                 if (rows === "") {
-                    rows = `<tr><td colspan="4" style="text-align:center; color:#999; font-style:italic;">Tidak ada data nasabah di grup ini.</td></tr>`;
+                    rows = `<tr class="saldo-empty-row"><td colspan="4" style="text-align:center; color:#999; font-style:italic;">Tidak ada data nasabah di grup ini.</td></tr>`;
                 }
 
                 window.saldoBaseTotalA[monthIndex] = totalA;
@@ -4212,6 +4464,11 @@
                 resultContainer.innerHTML = htmlOutput;
                 resultContainer.style.display = "block";
                 recalculateAllSaldo();
+                let firstSaldoRow = ambilSemuaBarisNavigasiSaldo()[0];
+                if (firstSaldoRow) sorotBarisSaldo(firstSaldoRow, false);
+                updateSaldoNavVisibility();
+            } else {
+                updateSaldoNavVisibility();
             }
         }
 
@@ -4380,6 +4637,8 @@
             `;
             
             tbody.insertBefore(tr, totalRow); 
+            sorotBarisSaldo(tr, false);
+            updateSaldoNavVisibility();
         }
 
         function recalculateAllSaldo(source) {
