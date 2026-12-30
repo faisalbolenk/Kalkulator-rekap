@@ -366,8 +366,17 @@
         .tabel-saldo tbody tr.active-row td:first-child { border-left: 2px solid #007bff !important; }
         .tabel-saldo tbody tr.active-row td:last-child { border-right: 2px solid #007bff !important; }
 
-        /* Tombol Transparan Navigasi Garis Biru Tab Saldo (Tidak Mengganggu Layar & Bisa Digeser) */
+        /* Tombol Transparan Navigasi Garis Biru Tab Saldo (Bisa Diatur Ukuran, Transparansi & Digeser) */
         #saldoNavFloat {
+            --saldo-nav-size: 40px;
+            --saldo-nav-font: 16px;
+            --saldo-nav-pad: 4px;
+            --saldo-nav-gap: 4px;
+            --saldo-nav-radius: 26px;
+            --saldo-nav-pos-font: 9.5px;
+            --saldo-nav-pos-minw: 28px;
+            --saldo-nav-opacity: 0.48;
+            --saldo-nav-active-opacity: 0.85;
             position: fixed;
             right: 8px;
             bottom: 112px;
@@ -375,31 +384,31 @@
             display: none;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            padding: 4px;
-            border-radius: 26px;
+            gap: var(--saldo-nav-gap);
+            padding: var(--saldo-nav-pad);
+            border-radius: var(--saldo-nav-radius);
             background: rgba(255, 255, 255, 0.22);
-            border: 1px solid rgba(37, 99, 235, 0.30);
+            border: 1px solid rgba(37, 99, 235, 0.32);
             backdrop-filter: blur(2px);
             -webkit-backdrop-filter: blur(2px);
-            opacity: 0.48;
-            transition: opacity 0.2s ease, transform 0.1s ease;
+            opacity: var(--saldo-nav-opacity);
+            transition: opacity 0.18s ease, transform 0.1s ease;
             touch-action: none;
             user-select: none;
             -webkit-user-select: none;
         }
         #saldoNavFloat.is-active-touch,
         #saldoNavFloat:active {
-            opacity: 0.90;
+            opacity: var(--saldo-nav-active-opacity);
         }
         .saldo-nav-btn {
-            width: 40px;
-            height: 40px;
+            width: var(--saldo-nav-size);
+            height: var(--saldo-nav-size);
             border-radius: 50%;
-            border: 1.5px solid rgba(37, 99, 235, 0.58);
-            background: rgba(37, 99, 235, 0.18);
+            border: 1.5px solid rgba(37, 99, 235, 0.62);
+            background: rgba(37, 99, 235, 0.20);
             color: #1d4ed8;
-            font-size: 16px;
+            font-size: var(--saldo-nav-font);
             font-weight: 900;
             line-height: 1;
             display: flex;
@@ -413,20 +422,82 @@
             touch-action: none;
         }
         .saldo-nav-btn:active {
-            background: rgba(37, 99, 235, 0.42);
+            background: rgba(37, 99, 235, 0.45);
             transform: scale(0.93);
         }
         #saldoNavPos {
-            font-size: 9.5px;
+            font-size: var(--saldo-nav-pos-font);
             font-weight: 800;
             color: #1e40af;
-            background: rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.60);
             padding: 1px 5px;
             border-radius: 8px;
             line-height: 1.25;
-            min-width: 28px;
+            min-width: var(--saldo-nav-pos-minw);
             text-align: center;
-            cursor: grab;
+            cursor: pointer;
+        }
+        .btn-saldo-nav-cfg {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #93c5fd;
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        #saldoNavCfgBox {
+            display: none;
+            background: #f8fafc;
+            border: 1.5px solid #3b82f6;
+            border-radius: 8px;
+            padding: 9px 10px;
+            margin: 6px 0 8px 0;
+            font-size: 11px;
+            color: #1e293b;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+        }
+        .saldo-nav-cfg-row {
+            margin-bottom: 8px;
+        }
+        .saldo-nav-cfg-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+        .saldo-nav-cfg-slider {
+            width: 100%;
+            margin: 2px 0 4px 0;
+            padding: 0 !important;
+            border: none !important;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+        .saldo-nav-chip-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+        .saldo-nav-chip {
+            padding: 4px 2px;
+            border: 1px solid #93c5fd;
+            background: #ffffff;
+            color: #1d4ed8;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+        }
+        .saldo-nav-chip.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #1d4ed8;
         }
         .dark-mode #saldoNavFloat {
             background: rgba(15, 23, 42, 0.28);
@@ -440,6 +511,26 @@
         .dark-mode #saldoNavPos {
             color: #bae6fd;
             background: rgba(15, 23, 42, 0.58);
+        }
+        .dark-mode .btn-saldo-nav-cfg {
+            background: #1e293b;
+            color: #93c5fd;
+            border-color: #334155;
+        }
+        .dark-mode #saldoNavCfgBox {
+            background: #1e293b;
+            border-color: #38b6ff;
+            color: #e2e8f0;
+        }
+        .dark-mode .saldo-nav-chip {
+            background: #0f172a;
+            color: #93c5fd;
+            border-color: #334155;
+        }
+        .dark-mode .saldo-nav-chip.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #38b6ff;
         }
 
         .manual-input-row { background-color: #ebdef0 !important; }
@@ -1070,8 +1161,47 @@
     <!-- ================= TABS SALDO BARU (ULTRA PRO SUPPORT UBMI BARU) ================= -->
     <div id="menu-saldo" class="tab-content">
         <div class="card">
-            <h3 style="margin-bottom: 2px;">📋 Perapi Data Angsuran & Saldo (UBMI Baru)</h3>
+            <h3 style="margin-bottom: 4px; gap: 6px;">
+                <span>📋 Perapi Data Angsuran & Saldo</span>
+                <button type="button" id="btnToggleSaldoNavCfg" class="btn-saldo-nav-cfg" onclick="togglePanelSetelanNavSaldo()">⚙️ Tombol ▲▼</button>
+            </h3>
             <p style="text-align: left; font-size: 11px; color: #27ae60; font-weight: bold; margin-top:0;" id="judulBulanSaldo">Mendukung Otomatis Format UBMI Baru & Jembatan APK</p>
+
+            <!-- Panel Pengaturan Ukuran & Transparansi Tombol Atas-Bawah Tab Saldo -->
+            <div id="saldoNavCfgBox">
+                <div class="saldo-nav-cfg-row">
+                    <div class="saldo-nav-cfg-head">
+                        <span>📐 Ukuran Tombol Atas/Bawah</span>
+                        <span id="lblSaldoNavSize" style="color:#2563eb;">40 px</span>
+                    </div>
+                    <input type="range" id="rngSaldoNavSize" class="saldo-nav-cfg-slider" min="26" max="76" step="2" value="40" oninput="aturUkuranNavSaldo(this.value)">
+                    <div class="saldo-nav-chip-row" id="chipsSaldoNavSize">
+                        <button type="button" class="saldo-nav-chip" data-size="32" onclick="aturUkuranNavSaldo(32)">Kecil</button>
+                        <button type="button" class="saldo-nav-chip" data-size="40" onclick="aturUkuranNavSaldo(40)">Sedang</button>
+                        <button type="button" class="saldo-nav-chip" data-size="54" onclick="aturUkuranNavSaldo(54)">Besar</button>
+                        <button type="button" class="saldo-nav-chip" data-size="68" onclick="aturUkuranNavSaldo(68)">Jumbo</button>
+                    </div>
+                </div>
+
+                <div class="saldo-nav-cfg-row" style="margin-bottom: 6px;">
+                    <div class="saldo-nav-cfg-head">
+                        <span>👁️ Tingkat Transparansi</span>
+                        <span id="lblSaldoNavOpacity" style="color:#2563eb;">48%</span>
+                    </div>
+                    <input type="range" id="rngSaldoNavOpacity" class="saldo-nav-cfg-slider" min="10" max="100" step="2" value="48" oninput="aturTransparansiNavSaldo(this.value)">
+                    <div class="saldo-nav-chip-row" id="chipsSaldoNavOpacity">
+                        <button type="button" class="saldo-nav-chip" data-op="20" onclick="aturTransparansiNavSaldo(20)">Bening 20%</button>
+                        <button type="button" class="saldo-nav-chip" data-op="40" onclick="aturTransparansiNavSaldo(40)">Tipis 40%</button>
+                        <button type="button" class="saldo-nav-chip" data-op="68" onclick="aturTransparansiNavSaldo(68)">Sedang 68%</button>
+                        <button type="button" class="saldo-nav-chip" data-op="95" onclick="aturTransparansiNavSaldo(95)">Jelas 95%</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:6px; margin-top:6px;">
+                    <button type="button" onclick="resetSetelanNavSaldo()" style="flex:1; padding:6px; background:#e2e8f0; color:#334155; border:1px solid #cbd5e1; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">🔄 Reset Default</button>
+                    <button type="button" onclick="togglePanelSetelanNavSaldo(false)" style="flex:1; padding:6px; background:#2563eb; color:#fff; border:none; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">✅ Selesai</button>
+                </div>
+            </div>
             
             <textarea id="inputTextSaldo" placeholder="Tempel teks dari UBMI di sini ATAU tekan tombol Tarik Otomatis di bawah..." style="width: 100%; height: 55px; font-size: 11px; border: 1px dashed #ccc;"></textarea>
             
@@ -1087,7 +1217,7 @@
     <!-- Tombol Transparan Pindah Atas / Bawah Garis Biru Tab Saldo -->
     <div id="saldoNavFloat" aria-label="Navigasi Garis Biru Saldo">
         <button type="button" id="btnSaldoNavUp" class="saldo-nav-btn" title="Pindah Garis Biru ke Atas">&#9650;</button>
-        <div id="saldoNavPos" title="Tahan & geser untuk pindah posisi tombol">1/1</div>
+        <div id="saldoNavPos" title="Ketuk = Atur Ukuran & Transparansi | Tahan & geser = Pindah Posisi">1/1</div>
         <button type="button" id="btnSaldoNavDown" class="saldo-nav-btn" title="Pindah Garis Biru ke Bawah">&#9660;</button>
     </div>
 
@@ -4106,16 +4236,141 @@
             }
         }
 
+        const SALDO_NAV_CFG_KEY = 'tm_saldo_nav_cfg_v1';
+
+        function bacaSetelanNavSaldo() {
+            let def = { size: 40, opacity: 48 };
+            try {
+                let raw = bacaJembatanApk(SALDO_NAV_CFG_KEY, '') || localStorage.getItem(SALDO_NAV_CFG_KEY) || '';
+                if (raw && raw.startsWith('{')) {
+                    let p = JSON.parse(raw);
+                    let s = parseInt(p.size, 10);
+                    let o = parseInt(p.opacity, 10);
+                    if (!isNaN(s) && s >= 26 && s <= 76) def.size = s;
+                    if (!isNaN(o) && o >= 10 && o <= 100) def.opacity = o;
+                }
+            } catch(e) {}
+            return def;
+        }
+
+        function simpanSetelanNavSaldo(cfg) {
+            try {
+                let s = JSON.stringify({ size: cfg.size, opacity: cfg.opacity });
+                localStorage.setItem(SALDO_NAV_CFG_KEY, s);
+                simpanJembatanApk(SALDO_NAV_CFG_KEY, s);
+            } catch(e) {}
+        }
+
+        function pastikanPosisiNavSaldoDalamLayar() {
+            let navEl = document.getElementById('saldoNavFloat');
+            if (!navEl || navEl.style.display === 'none') return;
+            if (navEl.style.left && navEl.style.left !== 'auto') {
+                let r = navEl.getBoundingClientRect();
+                let maxL = Math.max(4, window.innerWidth - navEl.offsetWidth - 4);
+                let maxT = Math.max(56, window.innerHeight - navEl.offsetHeight - 12);
+                let clampedL = Math.max(4, Math.min(maxL, r.left));
+                let clampedT = Math.max(56, Math.min(maxT, r.top));
+                navEl.style.left = Math.round(clampedL) + 'px';
+                navEl.style.top = Math.round(clampedT) + 'px';
+            }
+        }
+
+        function terapkanSetelanNavSaldo(cfgOverride = null) {
+            let cfg = cfgOverride || bacaSetelanNavSaldo();
+            let size = Math.max(26, Math.min(76, parseInt(cfg.size, 10) || 40));
+            let opPct = Math.max(10, Math.min(100, parseInt(cfg.opacity, 10) || 48));
+            let opDec = (opPct / 100).toFixed(2);
+            let opActDec = Math.min(1, (opPct + 32) / 100).toFixed(2);
+
+            let navEl = document.getElementById('saldoNavFloat');
+            if (navEl) {
+                navEl.style.setProperty('--saldo-nav-size', size + 'px');
+                navEl.style.setProperty('--saldo-nav-font', Math.max(11, Math.round(size * 0.40)) + 'px');
+                navEl.style.setProperty('--saldo-nav-pad', Math.max(3, Math.round(size * 0.10)) + 'px');
+                navEl.style.setProperty('--saldo-nav-gap', Math.max(3, Math.round(size * 0.10)) + 'px');
+                navEl.style.setProperty('--saldo-nav-radius', Math.round(size * 0.65) + 'px');
+                navEl.style.setProperty('--saldo-nav-pos-font', Math.max(8.5, Math.min(13, +(size * 0.24).toFixed(1))) + 'px');
+                navEl.style.setProperty('--saldo-nav-pos-minw', Math.max(24, Math.round(size * 0.70)) + 'px');
+                navEl.style.setProperty('--saldo-nav-opacity', opDec);
+                navEl.style.setProperty('--saldo-nav-active-opacity', opActDec);
+                pastikanPosisiNavSaldoDalamLayar();
+            }
+
+            let rngS = document.getElementById('rngSaldoNavSize');
+            let lblS = document.getElementById('lblSaldoNavSize');
+            if (rngS) rngS.value = String(size);
+            if (lblS) lblS.textContent = `${size} px`;
+
+            let rngO = document.getElementById('rngSaldoNavOpacity');
+            let lblO = document.getElementById('lblSaldoNavOpacity');
+            if (rngO) rngO.value = String(opPct);
+            if (lblO) lblO.textContent = `${opPct}%`;
+
+            document.querySelectorAll('#chipsSaldoNavSize .saldo-nav-chip').forEach(b => {
+                b.classList.toggle('active', parseInt(b.dataset.size, 10) === size);
+            });
+            document.querySelectorAll('#chipsSaldoNavOpacity .saldo-nav-chip').forEach(b => {
+                b.classList.toggle('active', parseInt(b.dataset.op, 10) === opPct);
+            });
+        }
+
+        function aturUkuranNavSaldo(val) {
+            let cfg = bacaSetelanNavSaldo();
+            cfg.size = Math.max(26, Math.min(76, parseInt(val, 10) || 40));
+            simpanSetelanNavSaldo(cfg);
+            terapkanSetelanNavSaldo(cfg);
+            updateSaldoNavVisibility();
+        }
+
+        function aturTransparansiNavSaldo(val) {
+            let cfg = bacaSetelanNavSaldo();
+            cfg.opacity = Math.max(10, Math.min(100, parseInt(val, 10) || 48));
+            simpanSetelanNavSaldo(cfg);
+            terapkanSetelanNavSaldo(cfg);
+            updateSaldoNavVisibility();
+        }
+
+        function togglePanelSetelanNavSaldo(forceState = null) {
+            let box = document.getElementById('saldoNavCfgBox');
+            if (!box) return;
+            let openNow = (forceState !== null) ? Boolean(forceState) : (box.style.display === 'none' || !box.style.display);
+            box.style.display = openNow ? 'block' : 'none';
+            if (openNow) {
+                terapkanSetelanNavSaldo();
+            }
+            updateSaldoNavVisibility();
+        }
+
+        function resetSetelanNavSaldo() {
+            let def = { size: 40, opacity: 48 };
+            simpanSetelanNavSaldo(def);
+            try { localStorage.removeItem('tm_saldo_nav_pos_v1'); } catch(e) {}
+            let navEl = document.getElementById('saldoNavFloat');
+            if (navEl) {
+                navEl.style.left = '';
+                navEl.style.top = '';
+                navEl.style.right = '8px';
+                navEl.style.bottom = '112px';
+            }
+            terapkanSetelanNavSaldo(def);
+            updateSaldoNavVisibility();
+            showToast('🔄 Ukuran, transparansi & posisi tombol dikembalikan ke default!');
+        }
+
         function updateSaldoNavVisibility() {
             let navEl = document.getElementById('saldoNavFloat');
             if (!navEl) return;
             let menuSaldo = document.getElementById('menu-saldo');
             let resBox = document.getElementById('resultContainerSaldo');
+            let cfgBox = document.getElementById('saldoNavCfgBox');
             let isSaldoActive = Boolean(menuSaldo && menuSaldo.classList.contains('active'));
+            let isCfgOpen = Boolean(cfgBox && cfgBox.style.display === 'block');
             let rows = ambilSemuaBarisNavigasiSaldo();
-            let shouldShow = isSaldoActive && resBox && resBox.style.display !== 'none' && rows.length > 0;
+            // Tampilkan saat Tab Saldo aktif dan ada tabel ATAU saat panel setelan dibuka (supaya bisa langsung lihat preview perubahan ukuran & transparansi!)
+            let shouldShow = isSaldoActive && ((resBox && resBox.style.display !== 'none' && rows.length > 0) || isCfgOpen);
             navEl.style.display = shouldShow ? 'flex' : 'none';
             if (shouldShow) {
+                terapkanSetelanNavSaldo();
                 let curActive = document.querySelector('#resultContainerSaldo .tabel-saldo tbody tr.active-row');
                 perbaruiIndikatorNavSaldo(curActive);
             }
@@ -4242,6 +4497,17 @@
                     if (moved) { moved = false; return; }
                     geserGarisBiruSaldo(1);
                 });
+
+                let posBadge = document.getElementById('saldoNavPos');
+                if (posBadge) {
+                    posBadge.addEventListener('click', (e) => {
+                        e.preventDefault(); e.stopPropagation();
+                        if (moved) { moved = false; return; }
+                        togglePanelSetelanNavSaldo();
+                    });
+                }
+
+                terapkanSetelanNavSaldo();
 
                 document.addEventListener('keydown', (e) => {
                     let menuSaldo = document.getElementById('menu-saldo');
